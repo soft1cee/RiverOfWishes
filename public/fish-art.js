@@ -29,7 +29,16 @@ function make(s){
    dot(g,edge?ink:color,x,y);
   }
  }
- if(id===3){
+ if(id===1){
+  const eel=[[1,23],[6,20],[13,16],[24,14],[35,15],[43,16],[49,17],[51,20],[49,23],[41,24],[30,22],[19,22],[10,25],[4,26]];
+  shape(b,eel,col);
+  for(let y=15;y<25;y++)for(let x=5;x<47;x++){
+   if(inside(x,y,eel)&&inside(x-1,y,eel)&&inside(x+1,y,eel)&&inside(x,y-1,eel)&&inside(x,y+1,eel)){
+    dot(b,y<18?mid:y>21?lit:(x+y)%5===0?lit:col,x,y);
+   }
+  }
+  dot(b,ink,46,18,2,2);dot(b,glint,46,18);dot(b,dark,48,21,2,1);
+ }else if(id===3){
   shape(b,[[5,23],[11,16],[22,10],[36,10],[43,16],[48,16],[51,20],[50,25],[43,27],[36,25],[32,31],[24,33],[27,26],[14,27],[5,32],[1,31]],mid);
   shape(b,[[7,21],[12,14],[22,9],[34,9],[42,15],[39,22],[27,25],[13,25]],col);
   for(let y=13;y<22;y++)for(let x=13;x<36;x++)if(inside(x,y,[[13,17],[22,12],[32,13],[36,19],[26,22],[15,21]])&&(x+y*2)%7<2)dot(b,lit,x,y);
@@ -55,18 +64,29 @@ function make(s){
   dot(b,ink,45,15,4,4);dot(b,glint,45,15,2,2);dot(b,ink,47,17,2,2);
   dot(b,dark,48,22,3,1);
   if(id===2){dot(b,lit,48,24,4,1);dot(b,lit,50,25,2,2);}
+  if(id===2){
+   dot(b,ink,48,22,3,1);dot(b,ink,49,23,2,1);
+   dot(b,lit,47,23,2,1);dot(b,lit,48,24,2,1);
+  }
   shape(t,[[17,8],[10,5],[2,1],[4,8],[8,12],[4,16],[2,22],[10,19],[17,15]],col);
   for(let y=5;y<20;y++)if(y%3===0)dot(t,lit,7+Math.abs(y-12)/3|0,y,5,1);
  }
- let a={body,tail,turtle:id===3};cache.set(key,a);return a;
+ let a={body,tail,noTail:id===3||id===1};cache.set(key,a);return a;
 }
 export function drawFish(ctx,x,y,s,t,dir=1,scale=1){
  let a=make(s);
  ctx.save();ctx.translate(Math.round(x),Math.round(y+Math.sin(t*3)*1.2));ctx.scale(dir*scale*.8,scale*.8);
  ctx.imageSmoothingEnabled=false;
- if(!a.turtle){
+ if(!a.noTail){
   ctx.save();ctx.translate(-19,0);ctx.scale(.86+Math.sin(t*8)*.14,1);
   ctx.drawImage(a.tail,-16,-12);ctx.restore();
  }
  ctx.drawImage(a.body,-26,-17);ctx.restore();
+}
+export function paintFishPreview(canvas,s){
+ const ctx=canvas.getContext('2d');
+ if(!ctx||!s)return;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.imageSmoothingEnabled=false;
+ drawFish(ctx,canvas.width/2+3,canvas.height/2,s,0,1,1.8);
 }

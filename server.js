@@ -50,7 +50,7 @@ const server=createServer(async(req,res)=>{
  if(path.startsWith('/api/')){
  if(req.method==='POST' && req.headers.origin && new URL(req.headers.origin).host!==req.headers.host)fail('Origin rejected',403);
  const u=userOf(req);
- if(path==='/api/state' && req.method==='GET')return json({user:safe(u),species:db.prepare('SELECT * FROM species WHERE active=1').all(),inventory:u?db.prepare('SELECT species_id,qty FROM inventory WHERE user_id=? AND qty>0').all(u.id):[],river:river()});
+ if(path==='/api/state' && req.method==='GET')return json({user:safe(u),species:db.prepare('SELECT * FROM species WHERE active=1 OR id IN (SELECT species_id FROM inventory WHERE user_id=? AND qty>0)').all(u?.id??null),inventory:u?db.prepare('SELECT species_id,qty FROM inventory WHERE user_id=? AND qty>0').all(u.id):[],river:river()});
  const b=req.method==='POST'?await body(req):{};
  if((path==='/api/register'||path==='/api/login') && req.method==='POST'){
   const name=String(b.username||'').trim(),pw=String(b.password||'');
@@ -81,7 +81,7 @@ const server=createServer(async(req,res)=>{
  }
  if(path==='/api/release'&&req.method==='POST'){
   const wish=String(b.wish||'').trim();if(wish.length>280)fail('คำอธิษฐานยาวเกิน 280 ตัวอักษร');
-  transaction(()=>{const s=db.prepare('SELECT * FROM species WHERE id=? AND active=1').get(Number(b.id));if(!s)fail('ไม่พบสัตว์');if(!db.prepare('UPDATE inventory SET qty=qty-1 WHERE user_id=? AND species_id=? AND qty>0').run(u.id,s.id).changes)fail('ไม่มีสัตว์ชนิดนี้ในกระเป๋า');const now=Date.now();db.prepare('INSERT INTO releases(user_id,species_id,wish,show_wish,show_name,created,expires) VALUES(?,?,?,?,?,?,?)').run(u.id,s.id,wish,b.show_wish?1:0,b.show_name?1:0,now,now+s.duration_minutes*60000);});broadcast();return json({ok:true});
+  transaction(()=>{const s=db.prepare('SELECT * FROM species WHERE id=?').get(Number(b.id));if(!s)fail('ไม่พบสัตว์');if(!db.prepare('UPDATE inventory SET qty=qty-1 WHERE user_id=? AND species_id=? AND qty>0').run(u.id,s.id).changes)fail('ไม่มีสัตว์ชนิดนี้ในกระเป๋า');const now=Date.now();db.prepare('INSERT INTO releases(user_id,species_id,wish,show_wish,show_name,created,expires) VALUES(?,?,?,?,?,?,?)').run(u.id,s.id,wish,b.show_wish?1:0,b.show_name?1:0,now,now+s.duration_minutes*60000);});broadcast();return json({ok:true});
  }
  if(path.startsWith('/api/admin')){
   if(!u.admin)fail('ไม่มีสิทธิ์',403);

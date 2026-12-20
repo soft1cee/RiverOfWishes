@@ -183,7 +183,7 @@ function draw(now){
   fish(x,y,r,t+r.id,dir,scale);hits.push({x,y,scale,r});
  });
  let p=release?(now-release.start)/2400:2;
- drawBucket(ctx,W,H,t,p,held,fish,bucketBottom);
+ drawBucket(ctx,W,H,t,p,held,bucketBottom);
  if(release&&p>.28&&p<.7){
   let b=bucketPosition(W,H,bucketBottom),k=(p-.28)/.42,x=(W/2)*(1-k)+W*.53*k,y=(b.y+b.height*.26)*(1-k)+(waterTop+waterBottom)/2*k-Math.sin(k*Math.PI)*15;
   fish(x,y,release.species,t,1,.9);

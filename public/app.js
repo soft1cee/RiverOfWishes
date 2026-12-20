@@ -1,4 +1,5 @@
 import {setRiver,setHeld,animateRelease,hitFish} from './scene.js';
+import {paintFishPreview} from './fish-art.js';
 const $=s=>document.querySelector(s), modal=$('#modal'), content=$('#content');
 let state={species:[],inventory:[],river:[],user:null},panel='',cart={},timer;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,19 +28,30 @@ function profile(){if(!state.user)return auth(false);panel='profile';open('บ�
  $('#saveProfile').onclick=guard(async()=>{await api('profile',{username:$('#profileName').value,public_name:$('#publicName').checked});await refresh();modal.close();toast('บันทึกแล้ว')});
  $('#logout').onclick=guard(async()=>{await api('logout',{});await refresh();modal.close()});if($('#admin'))$('#admin').onclick=()=>location.href='/admin.html';
 }
-function shop(){panel='shop';open('ร้านสัตว์น้ำ','<div id="products">'+state.species.map(s=>'<div class="row"><span class="swatch" style="background:'+esc(s.color)+'"></span><div style="flex:1"><strong>'+esc(s.name)+'</strong><br><small>◈ '+money(s.price)+' เหรียญ · อยู่ในแม่น้ำ '+duration(s)+'</small></div><button data-add="'+s.id+'">+ เพิ่ม</button></div>').join('')+'</div><div id="cart" class="stack"></div>');
+function preview(s){return '<canvas class="fish-preview" width="128" height="72" data-fish-preview="'+s.id+'" role="img" aria-label="'+esc(s.name)+'"></canvas>'}
+function paintPreviews(){content.querySelectorAll('[data-fish-preview]').forEach(c=>paintFishPreview(c,state.species.find(s=>s.id==c.dataset.fishPreview)))}
+function shop(){panel='shop';open('ร้านสัตว์น้ำ','<div id="products" class="fish-grid">'+state.species.filter(s=>s.active).map(s=>'<article class="fish-card">'+preview(s)+'<strong>'+esc(s.name)+'</strong><small>◈ '+money(s.price)+' เหรียญ</small><small>อยู่ในแม่น้ำ '+duration(s)+'</small><button class="secondary" data-add="'+s.id+'">+ เพิ่มลงตะกร้า</button></article>').join('')+'</div><div id="cart" class="stack"></div>');
+ paintPreviews();
  content.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let id=b.dataset.add;cart[id]=Math.min(50,(cart[id]||0)+1);drawCart()});drawCart();
 }
 function drawCart(){let entries=Object.entries(cart).filter(([,q])=>q>0);let total=entries.reduce((a,[id,q])=>a+(state.species.find(s=>s.id==id)?.price||0)*q,0);
- $('#cart').innerHTML='<h3>ตะกร้า</h3>'+entries.map(([id,q])=>{let s=state.species.find(s=>s.id==id);return '<div class="row"><div>'+esc(s?.name)+' × '+q+'<br><small>อยู่ในแม่น้ำ '+duration(s)+' ต่อตัว</small></div><button data-minus="'+id+'">−</button></div>'}).join('')+'<strong>รวม ◈ '+money(total)+'</strong><button class="primary" id="checkout" '+(!total?'disabled':'')+'>ซื้อสัตว์น้ำ</button>';
+ $('#cart').innerHTML='<h3>ตะกร้า</h3>'+entries.map(([id,q])=>{let s=state.species.find(s=>s.id==id);return s?'<div class="fish-row">'+preview(s)+'<div><strong>'+esc(s.name)+' × '+q+'</strong><br><small>อยู่ในแม่น้ำ '+duration(s)+' ต่อตัว</small></div><button class="secondary" data-minus="'+id+'" aria-label="ลดจำนวน '+esc(s.name)+'">−</button></div>':''}).join('')+'<strong>รวม ◈ '+money(total)+'</strong><button class="primary" id="checkout" '+(!total?'disabled':'')+'>ตรวจสอบการซื้อ</button>';
+ paintPreviews();
  content.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{cart[b.dataset.minus]--;drawCart()});
- $('#checkout').onclick=guard(async()=>{if(!need())return;await api('buy',{items:entries.map(([id,qty])=>({id:Number(id),qty}))});cart={};await refresh();modal.close();toast('ซื้อสัตว์น้ำสำเร็จ')});
+ $('#checkout').onclick=()=>{if(!need())return;panel='checkout';open('ยืนยันการซื้อ','<div class="stack">'+entries.map(([id,q])=>{let s=state.species.find(s=>s.id==id);return s?'<div class="fish-row">'+preview(s)+'<div><strong>'+esc(s.name)+' × '+q+'</strong><br><small>'+duration(s)+' ต่อตัว · ◈ '+money(s.price*q)+'</small></div></div>':''}).join('')+'<strong>รวม ◈ '+money(total)+'</strong><button class="primary" id="confirmBuy">ยืนยันซื้อ</button><button class="secondary" id="backShop">กลับร้านค้า</button></div>');
+  paintPreviews();$('#backShop').onclick=shop;
+  $('#confirmBuy').onclick=guard(async()=>{let b=$('#confirmBuy');b.disabled=true;try{await api('buy',{items:entries.map(([id,qty])=>({id:Number(id),qty}))});cart={};await refresh();modal.close();toast('ซื้อสัตว์น้ำสำเร็จ')}finally{b.disabled=false}});
+ };
 }
-function bag(){if(!need())return;panel='bag';open('กระเป๋าสัตว์น้ำ',state.inventory.length?state.inventory.map(i=>'<div class="row"><strong>'+esc(state.species.find(s=>s.id===i.species_id)?.name||'สัตว์น้ำ')+' × '+i.qty+'</strong><button data-pick="'+i.species_id+'">เลือกปล่อย</button></div>').join(''):'<p>กระเป๋ายังว่าง</p><button id="goShop" class="primary">ไปร้านสัตว์น้ำ</button>');
- content.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('#selected').value=b.dataset.pick;wish()});if($('#goShop'))$('#goShop').onclick=shop;
+function bag(){if(!need())return;panel='bag';let owned=state.inventory.map(i=>({i,s:state.species.find(s=>s.id===i.species_id)})).filter(v=>v.s);
+ open('กระเป๋าสัตว์น้ำ',owned.length?'<div class="fish-grid">'+owned.map(({i,s})=>'<article class="fish-card">'+preview(s)+'<strong>'+esc(s.name)+'</strong><small>มีอยู่ '+money(i.qty)+' ตัว · '+duration(s)+'</small><button class="secondary" data-pick="'+s.id+'">เลือกปล่อย</button></article>').join('')+'</div>':'<p>กระเป๋ายังว่าง</p><button id="goShop" class="primary">ไปร้านสัตว์น้ำ</button>');
+ paintPreviews();
+ content.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('#selected').value=b.dataset.pick;setHeld(b.dataset.pick);wish()});if($('#goShop'))$('#goShop').onclick=shop;
 }
 function wish(){if(!need())return;let s=state.species.find(s=>s.id===Number($('#selected').value));if(!s)return bag();panel='wish';
- open('คำอธิษฐานก่อนปล่อย','<form id="wishForm"><strong>'+esc(s.name)+'</strong><label class="field">เลือกข้อความสำเร็จรูป<select id="preset"><option value="">เขียนเอง</option><option>ขอให้มีสุขภาพแข็งแรง</option><option>ขอให้ครอบครัวมีความสุข</option><option>ขอให้พบความสงบและความสำเร็จ</option></select></label><label class="field">คำอธิษฐาน<textarea name="wish" maxlength="280" placeholder="เขียนคำอธิษฐานของคุณ"></textarea></label><label class="check"><input type="checkbox" name="show_wish" checked> อนุญาตให้ผู้อื่นอ่านข้อความ</label><label class="check"><input type="checkbox" name="show_name" '+(state.user.public_name?'checked':'')+'> เปิดเผยชื่อ</label><button class="primary">✦ ปล่อยสัตว์น้ำ</button></form>');
+ setHeld(s.id);
+ open('คำอธิษฐานก่อนปล่อย','<form id="wishForm"><div class="fish-row">'+preview(s)+'<div><strong>'+esc(s.name)+'</strong><br><small>อยู่ในแม่น้ำ '+duration(s)+'</small></div></div><label class="field">เลือกข้อความสำเร็จรูป<select id="preset"><option value="">เขียนเอง</option><option>ขอให้มีสุขภาพแข็งแรง</option><option>ขอให้ครอบครัวมีความสุข</option><option>ขอให้พบความสงบและความสำเร็จ</option></select></label><label class="field">คำอธิษฐาน<textarea name="wish" maxlength="280" placeholder="เขียนคำอธิษฐานของคุณ"></textarea></label><label class="check"><input type="checkbox" name="show_wish" checked> อนุญาตให้ผู้อื่นอ่านข้อความ</label><label class="check"><input type="checkbox" name="show_name" '+(state.user.public_name?'checked':'')+'> เปิดเผยชื่อ</label><button class="primary">✦ ปล่อยสัตว์น้ำ</button></form>');
+ paintPreviews();
  $('#preset').onchange=e=>{if(e.target.value)$('[name=wish]').value=e.target.value};
  $('#wishForm').onsubmit=guard(async e=>{e.preventDefault();let f=new FormData(e.target);await api('release',{id:s.id,wish:f.get('wish'),show_wish:f.has('show_wish'),show_name:f.has('show_name')});modal.close();animateRelease(s);await refresh();toast('ปล่อยสัตว์น้ำแล้ว · อยู่ในแม่น้ำ '+duration(s))});
 }

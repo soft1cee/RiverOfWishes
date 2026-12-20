@@ -155,3 +155,65 @@ body.dashboard { min-height: 100vh; min-height: 100dvh; }
   body:has(#river) header .brand span:not(.logo) { display: none; }
   body:has(#river) header nav button { padding: 4px; }
 }
+.fish-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 12px;
+}
+.fish-card, .fish-row {
+  border: 1px solid #c3a477;
+  background: #fff6df;
+  border-radius: 8px;
+}
+.fish-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  min-width: 0;
+  align-content: start;
+}
+.fish-card button { margin-top: 4px; }
+.fish-preview {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  aspect-ratio: 128 / 72;
+  image-rendering: pixelated;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #a1e2e4, #56b9ca);
+}
+.fish-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  min-width: 0;
+}
+.fish-row .fish-preview { width: 80px; flex: 0 0 80px; }
+.fish-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#cart { margin-top: 18px; }
+#cart h3 { margin: 0; }
+/* Keep the selected animal visible while the wish is being written. */
+dialog:has(#wishForm)::backdrop { background: #103b3240; }
+@media (min-width: 1001px) {
+  dialog:has(#wishForm) {
+    position: fixed;
+    left: auto;
+    right: max(3%, var(--safe-right));
+    top: 50%;
+    margin: 0;
+    transform: translateY(-50%);
+    width: min(420px, 36vw);
+  }
+}
+@media (max-width: 1000px) {
+  dialog:has(#wishForm) {
+    position: fixed;
+    top: calc(8px + var(--safe-top));
+    bottom: auto;
+    margin: 0 auto;
+    max-height: 52vh;
+    max-height: 52dvh;
+  }
+}

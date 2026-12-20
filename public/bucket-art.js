@@ -1,3 +1,4 @@
+import {drawFish} from './fish-art.js';
 const art=document.createElement('canvas');art.width=140;art.height=100;
 const g=art.getContext('2d');
 function poly(c,p){g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
@@ -36,28 +37,29 @@ export function bucketPosition(w,h,bottom=h-33){
  let width=Math.min(112,Math.max(62,w*.24)),height=width*100/140;
  return {x:w/2-width/2,y:bottom-height,width,height};
 }
-export function drawBucket(ctx,w,h,t,progress,held,drawFish,bottom=h-33){
+export function drawBucket(ctx,w,h,t,progress,held,bottom=h-33){
  let b=bucketPosition(w,h,bottom),angle=progress<1?-Math.sin(progress*Math.PI)*.8:0;
  let cx=b.x+b.width/2,cy=b.y+b.height/2+Math.sin(t*2)*.6,scale=b.width/140;
  // Transform the wrist with the bucket so the sleeve stays attached during the pour.
  let dx=(117-70)*scale,dy=(70-50)*scale;
  let wristX=cx+dx*Math.cos(angle)-dy*Math.sin(angle),wristY=cy+dx*Math.sin(angle)+dy*Math.cos(angle);
- let cuff=Math.max(3,7*scale),endX=wristX+Math.max(12,(h-wristY)*.45);
+ let cuff=12*scale,endX=wristX+Math.max(12,(h-wristY)*.45);
+ let endWidth=Math.max(cuff*1.8,Math.min(cuff*2.6,(h-wristY)*.32));
  function sleeve(color,points){
   ctx.fillStyle=color;ctx.beginPath();
   points.forEach(([x,y],i)=>i?ctx.lineTo(Math.round(x),Math.round(y)):ctx.moveTo(Math.round(x),Math.round(y)));
   ctx.closePath();ctx.fill();
  }
- sleeve('#213e50',[[wristX-cuff,wristY],[wristX+cuff,wristY-cuff/2],[endX+cuff*1.5,h],[endX-cuff*1.5,h]]);
- sleeve('#287b70',[[wristX-cuff*.7,wristY+1],[wristX+cuff*.8,wristY],[endX+cuff,h],[endX-cuff,h]]);
- sleeve('#58af92',[[wristX-cuff*.6,wristY+2],[wristX,wristY+1],[endX-cuff*.2,h],[endX-cuff*.7,h]]);
+ sleeve('#213e50',[[wristX-cuff,wristY],[wristX+cuff,wristY-cuff/2],[endX+endWidth,h],[endX-endWidth,h]]);
+ sleeve('#287b70',[[wristX-cuff*.8,wristY+1],[wristX+cuff*.8,wristY],[endX+endWidth*.8,h],[endX-endWidth*.8,h]]);
+ sleeve('#58af92',[[wristX-cuff*.65,wristY+2],[wristX-cuff*.1,wristY+1],[endX-endWidth*.12,h],[endX-endWidth*.65,h]]);
  sleeve('#dbb66c',[[wristX-cuff,wristY],[wristX+cuff,wristY-cuff/2],[wristX+cuff,wristY+2],[wristX-cuff,wristY+4]]);
  ctx.save();ctx.translate(cx,cy);
  ctx.rotate(angle);ctx.scale(scale,scale);ctx.translate(-70,-50);
  ctx.imageSmoothingEnabled=false;ctx.drawImage(art,0,0);
  if(held&&!(progress>.3&&progress<.9)){
   ctx.save();ctx.beginPath();ctx.ellipse(69,29,34,8,0,0,Math.PI*2);ctx.clip();
-  drawFish(ctx,69,29,held,t,1,.58);ctx.restore();
+  drawFish(ctx,69,28,held,t,1,.78);ctx.restore();
   // The front lip covers the water edge and the fish stays inside the opening.
   oval('#c99351',69,39,24,2);rect('#f8cf80',52,38,32,1);
  }

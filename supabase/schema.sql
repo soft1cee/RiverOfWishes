@@ -36,7 +36,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('id',r.id,'species_id',r.species_id,'name',f.name,'color',f.color,'wish',case when r.show_wish then r.wish else '' end,'owner',case when r.show_name and x.public_name then x.username else 'ไม่ระบุชื่อ' end,'created',r.created,'expires',r.expires) order by r.id desc),'[]') into rr
   from river.releases r join river.species f on f.id=r.species_id join river.users x on x.id=r.user_id where r.expires>ms and not r.hidden;
   return jsonb_build_object('user',case when u.id is null then null else jsonb_build_object('id',u.id,'username',u.username,'coins',u.coins,'admin',u.admin,'public_name',u.public_name) end,
-  'species',(select coalesce(jsonb_agg(to_jsonb(f) order by f.id),'[]') from river.species f where active),
+  'species',(select coalesce(jsonb_agg(to_jsonb(f) order by f.id),'[]') from river.species f where f.active or exists (select 1 from river.inventory i where i.species_id=f.id and i.user_id=u.id and i.qty>0)),
   'inventory',(select coalesce(jsonb_agg(jsonb_build_object('species_id',i.species_id,'qty',i.qty)),'[]') from river.inventory i where i.user_id=u.id and i.qty>0),'river',rr,'transport','poll');
  end if;
  if u.id is null then raise exception 'กรุณาเข้าสู่ระบบ'; end if;
@@ -62,7 +62,7 @@ begin
   end loop;
  elsif action='release' then
   if char_length(coalesce(payload->>'wish',''))>280 then raise exception 'คำอธิษฐานยาวเกินไป'; end if;
-  select * into s from river.species where id=(payload->>'id')::bigint and active;
+  select * into s from river.species where id=(payload->>'id')::bigint;
   if s.id is null then raise exception 'ไม่พบสัตว์'; end if;
   update river.inventory set qty=qty-1 where user_id=u.id and species_id=s.id and qty>0;
   if not found then raise exception 'ไม่มีสัตว์ชนิดนี้'; end if;
