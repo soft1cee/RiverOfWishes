@@ -1,61 +1,72 @@
+// Hand-shaped pixel silhouettes with alternating scale highlights.
 const cache=new Map();
-function rgb(hex){let n=parseInt(hex.slice(1),16);return [n>>16,(n>>8)&255,n&255];}
-function mix(c,target,k){return 'rgb('+c.map((v,i)=>Math.round(v+(target[i]-v)*k)).join(',')+')';}
-function sprite(s){
- let id=s.species_id||s.id||5,hex=/^#[0-9a-f]{6}$/i.test(s.color)?s.color:'#e8b34d',key=id+hex;
- if(cache.has(key))return cache.get(key);
+const ink='#233248';
+function inside(x,y,p){
+ let c=false;
+ for(let i=0,j=p.length-1;i<p.length;j=i++){
+  let [a,b]=p[i],[d,e]=p[j];
+  if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c;
+ }
+ return c;
+}
+function blend(hex,to,k){
+ let n=parseInt(hex.slice(1),16),v=[n>>16,(n>>8)&255,n&255];
+ return 'rgb('+v.map((c,i)=>Math.round(c+(to[i]-c)*k)).join(',')+')';
+}
+function make(s){
+ let id=s.species_id||s.id||5,col=/^#[0-9a-f]{6}$/i.test(s.color)?s.color:'#edab45';
+ let key=id+col;if(cache.has(key))return cache.get(key);
  let body=document.createElement('canvas'),tail=document.createElement('canvas');
- body.width=64;body.height=40;tail.width=24;tail.height=30;
- let b=body.getContext('2d'),t=tail.getContext('2d'),c=rgb(hex);
- const ink='#24354c',dark=mix(c,[25,35,66],.55),mid=mix(c,[42,57,86],.23);
- const light=mix(c,[255,235,187],.44),shine=mix(c,[255,249,214],.78);
- function dot(g,col,x,y,w=1,h=1){g.fillStyle=col;g.fillRect(x,y,w,h);}
- if(id===3){
-  for(let y=6;y<34;y++)for(let x=5;x<59;x++){
-   let d=((x-29)/23)**2+((y-20)/14)**2;
-   if(d<1)dot(b,d>.82?ink:d>.62?dark:(Math.floor(x/6)+Math.floor(y/6))%2?mid:light,x,y);
-  }
-  dot(b,dark,9,31,13,4);dot(b,mid,39,31,10,4);dot(b,light,53,16,9,9);dot(b,ink,59,17,3,3);
- }else{
-  let height=id===1?8:id===4?15:12;
-  for(let x=18;x<43;x++){
-   let h=Math.round(Math.sin((x-18)/25*Math.PI)*(id===2?9:7));
-   dot(b,ink,x,9-h,1,h+3);dot(b,mid,x,11-h,1,h+1);
-   if(x%4===0)dot(b,light,x,11-h,1,h);
-  }
-  for(let x=22;x<40;x++){let h=Math.round(Math.sin((x-22)/18*Math.PI)*5);dot(b,dark,x,29,1,h);}
-  for(let y=5;y<35;y++)for(let x=5;x<63;x++){
-   let dx=(x-34)/(id===1?29:27),dy=(y-20)/height,d=dx*dx+dy*dy;
-   if(d>1)continue;
-   let col=d>.86?ink:d>.67?dark:y<17?mid:y>23?light:hex;
-   if(d<.65&&x<48){
-    if(id===2&&x%10<3)col=dark;
-    else if(id===4&&(x+Math.floor(y/4))%17<5)col='#e57645';
-    else if((x+2*y)%5===0)col=light;
-   }
-   dot(b,col,x,y);
-  }
-  dot(b,shine,19,25,24,1);
-  dot(b,dark,48,14,2,11);dot(b,light,50,15,2,8);
-  dot(b,ink,54,15,6,6);dot(b,shine,54,15,3,3);dot(b,'#172738',57,17,3,3);
-  dot(b,mid,59,22,4,2);
-  for(let i=0;i<8;i++){dot(b,dark,35-i,23+Math.floor(i/2),2,2);dot(b,light,35-i,22+Math.floor(i/2));}
-  if(id===2){dot(b,light,60,24,4,1);dot(b,light,62,25,3,1);}
-  for(let y=1;y<29;y++){
-   let w=Math.max(2,Math.round(Math.abs(y-15)*.9));
-   dot(t,ink,23-w,y,w+1);
-   if(y>3&&y<27){dot(t,y%4===0?light:mid,24-w,y,w-1);if(y%4===0)dot(t,shine,25-w,y,2);}
+ body.width=52;body.height=34;tail.width=18;tail.height=24;
+ let b=body.getContext('2d'),t=tail.getContext('2d');
+ const dark=blend(col,[22,32,63],.54),mid=blend(col,[44,52,85],.25);
+ const lit=blend(col,[255,224,155],.44),glint=blend(col,[255,246,209],.76);
+ function dot(g,c,x,y,w=1,h=1){g.fillStyle=c;g.fillRect(x,y,w,h);}
+ function shape(g,p,color){
+  for(let y=0;y<g.canvas.height;y++)for(let x=0;x<g.canvas.width;x++){
+   if(!inside(x+.5,y+.5,p))continue;
+   let edge=!inside(x-.5,y+.5,p)||!inside(x+1.5,y+.5,p)||!inside(x+.5,y-.5,p)||!inside(x+.5,y+1.5,p);
+   dot(g,edge?ink:color,x,y);
   }
  }
- let art={body,tail,turtle:id===3};cache.set(key,art);return art;
+ if(id===3){
+  shape(b,[[5,23],[11,16],[22,10],[36,10],[43,16],[48,16],[51,20],[50,25],[43,27],[36,25],[32,31],[24,33],[27,26],[14,27],[5,32],[1,31]],mid);
+  shape(b,[[7,21],[12,14],[22,9],[34,9],[42,15],[39,22],[27,25],[13,25]],col);
+  for(let y=13;y<22;y++)for(let x=13;x<36;x++)if(inside(x,y,[[13,17],[22,12],[32,13],[36,19],[26,22],[15,21]])&&(x+y*2)%7<2)dot(b,lit,x,y);
+  dot(b,ink,46,18,2,2);dot(b,glint,45,17);
+ }else{
+  let slim=id===1,deep=id===4,bodyShape=slim?
+   [[6,17],[16,13],[30,12],[43,14],[50,18],[51,21],[44,23],[25,22],[12,21]]:
+   [[6,17],[14,11],[25,deep?6:8],[37,9],[46,13],[51,18],[51,21],[45,25],[34,28],[19,26],[10,21]];
+  shape(b,[[13,14],[19,6],[25,3],[33,5],[39,11],[31,14]],mid);
+  shape(b,[[20,24],[26,31],[33,32],[36,26],[31,23]],dark);
+  shape(b,bodyShape,col);
+  for(let y=9;y<27;y++)for(let x=10;x<47;x++){
+   if(!inside(x,y,bodyShape))continue;
+   if(!inside(x-1,y,bodyShape)||!inside(x+1,y,bodyShape)||!inside(x,y-1,bodyShape)||!inside(x,y+1,bodyShape))continue;
+   let stripe=id===2&&x%8<3 || id===4&&((x+Math.floor(y/3))%13<3);
+   let base=stripe?dark:y<15?mid:y>22?lit:col;
+   dot(b,(x+y)%3===0?lit:base,x,y);
+   if((x+y)%4===0&&y>14&&y<23)dot(b,stripe?mid:dark,x,y);
+  }
+  shape(b,[[29,19],[35,20],[31,25],[24,27],[27,22]],mid);
+  dot(b,lit,31,20,3,1);
+  dot(b,dark,40,14,1,9);dot(b,lit,41,15,1,7);
+  dot(b,ink,45,15,4,4);dot(b,glint,45,15,2,2);dot(b,ink,47,17,2,2);
+  dot(b,dark,48,22,3,1);
+  if(id===2){dot(b,lit,48,24,4,1);dot(b,lit,50,25,2,2);}
+  shape(t,[[17,8],[10,5],[2,1],[4,8],[8,12],[4,16],[2,22],[10,19],[17,15]],col);
+  for(let y=5;y<20;y++)if(y%3===0)dot(t,lit,7+Math.abs(y-12)/3|0,y,5,1);
+ }
+ let a={body,tail,turtle:id===3};cache.set(key,a);return a;
 }
 export function drawFish(ctx,x,y,s,t,dir=1,scale=1){
- let a=sprite(s);
- ctx.save();ctx.translate(Math.round(x),Math.round(y+Math.sin(t*2.8)*1.2));ctx.scale(dir*scale*.64,scale*.64);
+ let a=make(s);
+ ctx.save();ctx.translate(Math.round(x),Math.round(y+Math.sin(t*3)*1.2));ctx.scale(dir*scale*.8,scale*.8);
  ctx.imageSmoothingEnabled=false;
  if(!a.turtle){
-  ctx.save();ctx.translate(-23,0);ctx.scale(.82+Math.sin(t*8)*.18,1);
-  ctx.drawImage(a.tail,-22,-15);ctx.restore();
+  ctx.save();ctx.translate(-19,0);ctx.scale(.86+Math.sin(t*8)*.14,1);
+  ctx.drawImage(a.tail,-16,-12);ctx.restore();
  }
- ctx.drawImage(a.body,-32,-20);ctx.restore();
+ ctx.drawImage(a.body,-26,-17);ctx.restore();
 }

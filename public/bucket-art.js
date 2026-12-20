@@ -39,6 +39,17 @@ export function bucketPosition(w,h){
 }
 export function drawBucket(ctx,w,h,t,progress,held,drawFish){
  let b=bucketPosition(w,h),tilt=progress<1?Math.sin(progress*Math.PI):0;
+ // Continue the sleeve from the gripping hand to the viewport edge.
+ let wristX=b.x+b.width*.83,wristY=b.y+b.height*.66+Math.sin(t*2)*.6;
+ function sleeve(color,points){
+  ctx.fillStyle=color;ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(Math.round(x),Math.round(y)):ctx.moveTo(Math.round(x),Math.round(y)));
+  ctx.closePath();ctx.fill();
+ }
+ sleeve('#213e50',[[wristX-7,wristY],[wristX+7,wristY-3],[wristX+25,h],[wristX-10,h]]);
+ sleeve('#287b70',[[wristX-5,wristY+2],[wristX+6,wristY],[wristX+21,h],[wristX-7,h]]);
+ sleeve('#58af92',[[wristX-4,wristY+3],[wristX+1,wristY+1],[wristX+6,h],[wristX-4,h]]);
+ sleeve('#dbb66c',[[wristX-6,wristY],[wristX+6,wristY-3],[wristX+8,wristY+2],[wristX-6,wristY+5]]);
  ctx.save();ctx.translate(b.x+b.width/2,b.y+b.height/2+Math.sin(t*2)*.6);
  ctx.rotate(-tilt*.8);ctx.scale(b.width/140,b.height/100);ctx.translate(-70,-50);
  ctx.imageSmoothingEnabled=false;ctx.drawImage(art,0,0);
