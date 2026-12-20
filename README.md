@@ -48,3 +48,7 @@ npm test
 ```
 
 การทดสอบใช้ฐานข้อมูลชั่วคราวแยกจากฐานข้อมูลจริง สำหรับการเผยแพร่สาธารณะควรจัดเตรียม HTTPS, persistent storage, backup และระบบจำกัดอัตราการร้องขอที่ reverse proxy รองรับการเชื่อมต่อ SSE ระยะยาว โครงสร้างปัจจุบันใช้เซิร์ฟเวอร์ Node.js หนึ่ง instance
+
+## Deploy ด้วย Docker
+
+ใช้ `docker build -t river-of-wishes .` แล้วรัน `docker run -d -p 3000:3000 -v river-data:/data river-of-wishes` บนโฮสต์ที่มี persistent volume และ HTTPS reverse proxy ตั้งค่า `ADMIN_USERNAME` และ `ADMIN_PASSWORD` ผ่านระบบ secrets ของโฮสต์หากต้องการบัญชีผู้ดูแล ใช้หนึ่ง instance ต่อฐานข้อมูล SQLite

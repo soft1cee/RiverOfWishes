@@ -1,0 +1,5 @@
+.git
+*.sqlite*
+.env
+node_modules
+server.test.js
