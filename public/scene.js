@@ -132,6 +132,12 @@ new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(canvas);
 function pixel(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));}
 function ellipse(c,x,y,rx,ry){for(let j=-ry;j<=ry;j++){let w=Math.round(rx*Math.sqrt(Math.max(0,1-j*j/(ry*ry))));pixel(c,x-w,y+j,w*2+1,1);}}
 function fish(x,y,s,t,dir=1,scale=1){drawFish(ctx,x,y,s,t,dir,scale);}
+// Relative sizes in the river, compressed to keep larger animals visible.
+const riverSizes=new Map([
+ ['ปลาไหล',.95],['ปลาดุก',.9],['เต่าน้ำ',.85],['ปลาคาร์ป',1],['ปลาทอง',.65],
+ ['ซาลาแมนเดอร์',.7],['จระเข้',1.65],['ฉลาม',1.8],['โลมา',1.5],
+ ['พญานาค',2],['แองเกอร์ฟิช',.85]
+]);
 function oldFish(x,y,s,t,dir=1,scale=1){
  let kind=(s.species_id||s.id||5)-1,c=s.color||'#e8b34d',tail=Math.round(Math.sin(t*7)*2);
  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(dir*scale,scale);
@@ -178,7 +184,9 @@ function draw(now){
   let a=t*(.20+(r.id%4)*.025)+r.id*2.399;
   let x=W*.5+Math.sin(a)*W*.37;
   let y=waterTop+(waterBottom-waterTop)*(.12+((r.id*31)%100)/125)+Math.sin(a*1.7+r.id)*Math.min(7,(waterBottom-waterTop)*.06);
-  let dir=Math.cos(a)>=0?1:-1,scale=.75+(y-waterTop)/Math.max(90,waterBottom-waterTop)*.5;
+  let dir=Math.cos(a)>=0?1:-1;
+  let depth=.75+(y-waterTop)/Math.max(90,waterBottom-waterTop)*.5;
+  let scale=depth*(riverSizes.get(r.name)||1);
   ellipse('#177d91',x,y+4,11*scale,2);
   fish(x,y,r,t+r.id,dir,scale);hits.push({x,y,scale,r});
  });
@@ -198,6 +206,6 @@ function draw(now){
 }
 export function hitFish(x,y){
  let r=canvas.getBoundingClientRect(),px=(x-r.left)*W/r.width,py=(y-r.top)*H/r.height;
- return hits.find(h=>Math.abs(h.x-px)<27*h.scale&&Math.abs(h.y-py)<12*h.scale)?.r||null;
+ return hits.find(h=>Math.abs(h.x-px)<29*h.scale&&Math.abs(h.y-py)<15*h.scale)?.r||null;
 }
 requestAnimationFrame(draw);
