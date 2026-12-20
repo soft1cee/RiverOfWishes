@@ -52,3 +52,15 @@ npm test
 ## Deploy ด้วย Docker
 
 ใช้ `docker build -t river-of-wishes .` แล้วรัน `docker run -d -p 3000:3000 -v river-data:/data river-of-wishes` บนโฮสต์ที่มี persistent volume และ HTTPS reverse proxy ตั้งค่า `ADMIN_USERNAME` และ `ADMIN_PASSWORD` ผ่านระบบ secrets ของโฮสต์หากต้องการบัญชีผู้ดูแล ใช้หนึ่ง instance ต่อฐานข้อมูล SQLite
+
+## Vercel และ Supabase
+
+เวอร์ชันออนไลน์ใช้ Vercel API ร่วมกับ Supabase Edge Function `river-api` และ PostgreSQL RPC `river_request` โครงสร้างอยู่ใน `supabase/schema.sql` และ `supabase/edge.ts` หน้าเว็บดึงข้อมูลแม่น้ำทุก 5 วินาที
+
+หลังสมัครบัญชีบนเว็บแล้ว ผู้ดูแลฐานข้อมูลสามารถให้สิทธิ์บัญชีที่ต้องการผ่าน SQL Editor
+
+```sql
+update river.users set admin = true where username = 'YOUR_USERNAME';
+```
+
+ให้แทนชื่อด้วยบัญชีที่ตรวจสอบแล้วเท่านั้น การเปลี่ยนแปลง Edge Function และ SQL ต้อง deploy ไปยังโครงการ Supabase เป้าหมายด้วย
