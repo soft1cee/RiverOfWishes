@@ -1,4 +1,4 @@
-import {setRiver,animateRelease,hitFish} from './scene.js';
+import {setRiver,setHeld,animateRelease,hitFish} from './scene.js';
 const $=s=>document.querySelector(s), modal=$('#modal'), content=$('#content');
 let state={species:[],inventory:[],river:[],user:null},panel='',cart={},timer;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,7 +14,7 @@ function render(){
  let old=$('#selected').value;
  $('#selected').innerHTML=state.inventory.length?state.inventory.map(i=>{let s=state.species.find(s=>s.id===i.species_id);return s?'<option value="'+s.id+'">'+esc(s.name)+' × '+i.qty+'</option>':''}).join(''):'<option value="">ยังไม่มีสัตว์น้ำ</option>';
  if([...$('#selected').options].some(o=>o.value===old))$('#selected').value=old;
- updateRiver(state.river);
+ updateRiver(state.river);setHeld($('#selected').value);
 }
 function updateRiver(rows){state.river=rows;setRiver(rows,state.species);$('#liveCount').textContent='● แม่น้ำส่วนกลาง · '+money(rows.length)+' ตัว'}
 function open(title,html){$('#modalTitle').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal()}
@@ -60,9 +60,10 @@ async function admin(){let a=await api('admin');panel='admin';open('จัดก
  }
  area.innerHTML='';content.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));tab('users');
 }
+$('#selected').onchange=e=>setHeld(e.target.value);
 $('#close').onclick=()=>modal.close();$('#account').onclick=profile;$('#release').onclick=wish;
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=guard(async()=>{if(b.dataset.panel==='shop')shop();if(b.dataset.panel==='bag')bag();if(b.dataset.panel==='history')await history()}));
-$('#river').onclick=e=>{let r=e.target.getBoundingClientRect(),fish=hitFish((e.clientX-r.left)*960/r.width,(e.clientY-r.top)*400/r.height);if(fish)open(fish.name,'<p>ผู้ปล่อย · '+esc(fish.owner)+'</p><p>'+esc(fish.wish||'เจ้าของซ่อนคำอธิษฐาน')+'</p><small>อยู่ในแม่น้ำถึง '+date(fish.expires)+'</small>')};
+$('#river').onclick=e=>{let r=e.target.getBoundingClientRect(),fish=hitFish(e.clientX,e.clientY);if(fish)open(fish.name,'<p>ผู้ปล่อย · '+esc(fish.owner)+'</p><p>'+esc(fish.wish||'เจ้าของซ่อนคำอธิษฐาน')+'</p><small>อยู่ในแม่น้ำถึง '+date(fish.expires)+'</small>')};
 await refresh().catch(e=>toast(e.message));
 if(state.transport==='poll'){
  setInterval(async()=>{try{const data=await api('state');updateRiver(data.river);}catch{$('#liveCount').textContent='● กำลังเชื่อมต่อแม่น้ำอีกครั้ง'}},5000);
