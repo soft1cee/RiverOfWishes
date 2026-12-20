@@ -1,4 +1,4 @@
-const canvas=document.querySelector('#river'), ctx=canvas.getContext('2d',{alpha:false});
+const canvas=document.querySelector('#river'), ctx=canvas.getContext('2d',{alpha:true});
 const world=document.createElement('canvas'), g=world.getContext('2d',{alpha:false});
 const H=270;
 let W=480,rows=[],species=[],held=null,release=null,hits=[],visible=true,frame=0,last=0,dirty=true;
@@ -109,7 +109,7 @@ function build(){
 function resize(){
  let r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  W=Math.max(180,Math.min(900,Math.round(H*r.width/r.height)));
- canvas.width=W;canvas.height=H;build();dirty=true;
+ canvas.width=W;canvas.height=H;dirty=true;
 }
 new ResizeObserver(resize).observe(canvas);resize();
 export function setRiver(r,s){rows=r;species=s;dirty=true;}
@@ -154,7 +154,7 @@ function draw(now){
  requestAnimationFrame(draw);
  if(!visible||document.hidden||now-last<33)return;
  last=now;let t=reduced?0:now/1000;
- ctx.imageSmoothingEnabled=false;ctx.drawImage(world,0,0);hits=[];
+ ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);hits=[];
  for(let i=0;i<18;i++){
   let x=(i*67+t*(3+i%3)+W)%W,y=145+(i*23)%115;
   pixel('#73d2ca',x,y,3+i%5,1);

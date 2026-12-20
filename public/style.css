@@ -38,3 +38,4 @@ body:has(#river) .dock .eyebrow,body:has(#river) .dock p{display:none}
  body:has(#river) .dock{gap:8px;padding:8px 3%;flex-wrap:wrap}
  body:has(#river) .dock-info{display:none}
 }
+body:has(#river) .scene{background:#398fe8 url('/ayutthaya.png') center center / 100% 100% no-repeat}
