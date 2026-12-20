@@ -64,5 +64,9 @@ $('#close').onclick=()=>modal.close();$('#account').onclick=profile;$('#release'
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=guard(async()=>{if(b.dataset.panel==='shop')shop();if(b.dataset.panel==='bag')bag();if(b.dataset.panel==='history')await history()}));
 $('#river').onclick=e=>{let r=e.target.getBoundingClientRect(),fish=hitFish((e.clientX-r.left)*960/r.width,(e.clientY-r.top)*400/r.height);if(fish)open(fish.name,'<p>ผู้ปล่อย · '+esc(fish.owner)+'</p><p>'+esc(fish.wish||'เจ้าของซ่อนคำอธิษฐาน')+'</p><small>อยู่ในแม่น้ำถึง '+date(fish.expires)+'</small>')};
 await refresh().catch(e=>toast(e.message));
-const events=new EventSource('/api/events');events.onmessage=e=>updateRiver(JSON.parse(e.data));
-events.onerror=()=>{$('#liveCount').textContent='● กำลังเชื่อมต่อแม่น้ำอีกครั้ง'};
+if(state.transport==='poll'){
+ setInterval(async()=>{try{const data=await api('state');updateRiver(data.river);}catch{$('#liveCount').textContent='● กำลังเชื่อมต่อแม่น้ำอีกครั้ง'}},5000);
+}else{
+ const events=new EventSource('/api/events');events.onmessage=e=>updateRiver(JSON.parse(e.data));
+ events.onerror=()=>{$('#liveCount').textContent='● กำลังเชื่อมต่อแม่น้ำอีกครั้ง'};
+}
