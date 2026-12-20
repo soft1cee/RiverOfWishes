@@ -39,3 +39,10 @@ body:has(#river) .dock .eyebrow,body:has(#river) .dock p{display:none}
  body:has(#river) .dock-info{display:none}
 }
 body:has(#river) .scene{background:#398fe8 url('/ayutthaya.png') center center / 100% 100% no-repeat}
+.fish-tip,.floating-wish{position:fixed;z-index:5;pointer-events:none;background:#fff1cbf5;color:#593b27;border:2px solid #b48342;box-shadow:0 3px 0 #6d482f55;border-radius:8px;padding:10px 14px;max-width:min(280px,85vw);overflow-wrap:anywhere;font-size:14px}
+.fish-tip strong,.floating-wish strong{display:block;color:#916026;font-size:11px;margin-bottom:4px}
+.floating-wish{right:3%;top:115px;animation:wish-in .35s ease-out}
+.fish-tip[hidden],.floating-wish[hidden]{display:none}
+@keyframes wish-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.floating-wish{top:195px}}
+@media(prefers-reduced-motion:reduce){.floating-wish{animation:none}}

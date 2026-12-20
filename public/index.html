@@ -5,4 +5,7 @@
 <main><section class="scene" aria-label="แม่น้ำจำลอง"><canvas id="river"></canvas><div class="scene-title"><div class="eyebrow"><i></i> LIVE RIVER</div><h1>สายน้ำแห่งคำอธิษฐาน</h1><p>ปล่อยสัตว์น้ำ ส่งต่อความปรารถนาดีไปกับสายน้ำ</p></div><div class="live-count" id="liveCount">● แม่น้ำส่วนกลาง</div><div class="scene-hint">คลิกสัตว์น้ำในแม่น้ำเพื่ออ่านคำอธิษฐาน</div></section>
 <section class="dock"><div class="dock-info"><span class="eyebrow">RIVER RITUAL</span><h2>ร่วมปล่อยสัตว์น้ำ</h2><p>เลือกสัตว์น้ำและเขียนคำอธิษฐานของคุณ</p></div><div class="ritual"><label for="selected">สัตว์น้ำในกระเป๋า</label><select id="selected"><option value="">ยังไม่มีสัตว์น้ำ</option></select></div><button id="release" class="primary">✦ &nbsp; เขียนคำอธิษฐานและปล่อย</button></section></main>
 <dialog id="modal"><div class="modal-head"><div><span class="eyebrow">RIVER OF WISHES</span><h2 id="modalTitle"></h2></div><button id="close" aria-label="ปิด">×</button></div><div id="content"></div></dialog><div id="toast" role="status"></div>
+<div id="fishTip" class="fish-tip" hidden></div>
+<aside id="floatingWish" class="floating-wish" hidden aria-live="off"></aside>
+<script type="module" src="/wishes.js"></script>
 <script type="module" src="/app.js"></script></body></html>

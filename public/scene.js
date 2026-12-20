@@ -113,6 +113,7 @@ function resize(){
 }
 new ResizeObserver(resize).observe(canvas);resize();
 export function setRiver(r,s){rows=r;species=s;dirty=true;}
+export function publicWishes(){return rows.filter(r=>r.expires>Date.now()&&typeof r.wish==='string'&&r.wish.trim());}
 export function setHeld(id){held=species.find(s=>s.id===Number(id))||null;dirty=true;}
 export function animateRelease(s){release={start:performance.now(),species:s};dirty=true;}
 new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(canvas);
@@ -161,7 +162,9 @@ function draw(now){
  }
  rows.forEach(r=>{
   if(r.expires<=Date.now())return;
-  let a=t*.23+r.id*2.399,x=W*.5+Math.sin(a)*W*.37,y=160+((r.id*31)%82)+Math.cos(a*1.3)*5;
+  let a=t*(.20+(r.id%4)*.025)+r.id*2.399;
+  let x=W*.5+Math.sin(a)*W*.37;
+  let y=160+((r.id*31)%65)+Math.sin(a*1.7+r.id)*10;
   let dir=Math.cos(a)>=0?1:-1,scale=.7+(y-150)/110;
   ellipse('#177d91',x,y+4,11*scale,2);
   fish(x,y,r,t+r.id,dir,scale);hits.push({x,y,scale,r});
