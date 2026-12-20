@@ -27,8 +27,8 @@ function render(){
  }else if(section==='wallet'){
   html='<div class="dash-card"><form id="walletForm" class="dash-form"><label class="field">ผู้ใช้<select name="id">'+data.users.map(u=>'<option value="'+u.id+'">'+esc(u.username)+' · '+u.coins+' ◈</option>').join('')+'</select></label><label class="field">จำนวนเหรียญ (ติดลบเพื่อหัก)<input name="amount" type="number" required min="-1000000" max="1000000"></label><button class="primary">ปรับยอดเหรียญ</button></form></div>';
  }else if(section==='species'){
-  html='<div class="dash-card"><form id="speciesForm" class="dash-form"><input name="id" type="hidden"><label class="field">ชื่อ<input name="name" required maxlength="40"></label><label class="field">ราคา<input name="price" type="number" min="1" max="100000" required></label><label class="field">สี<input name="color" type="color" value="#f48b56"></label><label class="check"><input name="active" type="checkbox" checked> เปิดขาย</label><div class="dash-actions"><button class="primary">บันทึก</button><button type="reset" class="secondary">เพิ่มรายการใหม่</button></div></form></div>'+
-  table(['สัตว์น้ำ','ราคา','สถานะ','จัดการ'],data.species.map(s=>row(esc(s.name),s.price,s.active?'เปิดขาย':'เลิกขาย','<button data-edit="'+s.id+'">แก้ไข</button>')));
+  html='<div class="dash-card"><form id="speciesForm" class="dash-form"><input name="id" type="hidden"><label class="field">ชื่อ<input name="name" required maxlength="40"></label><label class="field">ราคา<input name="price" type="number" min="1" max="100000" required></label><label class="field">เวลาในแม่น้ำ (นาทีจริง)<input name="duration_minutes" type="number" min="1" max="10080" value="60" required><small>มีผลกับสัตว์ที่ปล่อยหลังบันทึก</small></label><label class="field">สี<input name="color" type="color" value="#f48b56"></label><label class="check"><input name="active" type="checkbox" checked> เปิดขาย</label><div class="dash-actions"><button class="primary">บันทึก</button><button type="reset" class="secondary">เพิ่มรายการใหม่</button></div></form></div>'+
+  table(['สัตว์น้ำ','ราคา','เวลา (นาที)','สถานะ','จัดการ'],data.species.map(s=>row(esc(s.name),s.price,s.duration_minutes??60,s.active?'เปิดขาย':'เลิกขาย','<button data-edit="'+s.id+'">แก้ไข</button>')));
  }else if(section==='ledger'){
   html=table(['รายการ','เหรียญ','เวลา'],data.ledger.map(l=>row(esc(l.detail),l.amount,date(l.created))));
  }else{
@@ -37,10 +37,10 @@ function render(){
  }
  $('#dashContent').innerHTML=html;
  $('#walletForm')?.addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);act({action:'wallet',id:Number(f.get('id')),amount:Number(f.get('amount'))});});
- $('#speciesForm')?.addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);act({action:'species',id:f.get('id')?Number(f.get('id')):undefined,name:f.get('name'),price:Number(f.get('price')),color:f.get('color'),active:f.has('active')});});
+ $('#speciesForm')?.addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);act({action:'species',id:f.get('id')?Number(f.get('id')):undefined,name:f.get('name'),price:Number(f.get('price')),duration_minutes:Number(f.get('duration_minutes')),color:f.get('color'),active:f.has('active')});});
  document.querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>{let u=data.users.find(u=>u.id==b.dataset.user);act({action:'user',id:u.id,disabled:!u.disabled});});
  document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{let r=data.releases.find(r=>r.id==b.dataset.hide);act({action:'wish',id:r.id,hidden:!r.hidden});});
- document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{let s=data.species.find(s=>s.id==b.dataset.edit),f=$('#speciesForm');for(let k of ['id','name','price','color'])f.elements[k].value=s[k];f.elements.active.checked=!!s.active;f.scrollIntoView();});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{let s=data.species.find(s=>s.id==b.dataset.edit),f=$('#speciesForm');for(let k of ['id','name','price','color'])f.elements[k].value=s[k];f.elements.duration_minutes.value=s.duration_minutes??60;f.elements.active.checked=!!s.active;f.scrollIntoView();});
 }
 document.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{section=b.dataset.section;render();});
 $('#reload').onclick=load;

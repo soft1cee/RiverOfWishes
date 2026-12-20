@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS inventory(user_id INTEGER REFERENCES users(id), speci
 CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), amount INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS releases(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), species_id INTEGER REFERENCES species(id), wish TEXT NOT NULL, show_wish INTEGER NOT NULL, show_name INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, expires INTEGER NOT NULL);
 `);
+if(!db.prepare('PRAGMA table_info(species)').all().some(c=>c.name==='duration_minutes')){
+ db.exec('ALTER TABLE species ADD COLUMN duration_minutes INTEGER NOT NULL DEFAULT 60 CHECK(duration_minutes BETWEEN 1 AND 10080)');
+}
 if (!db.prepare('SELECT id FROM species LIMIT 1').get()) {
  const insert=db.prepare('INSERT INTO species(name,price,color) VALUES(?,?,?)');
  for(const s of [['ปลาไหล',20,'#d6a15d'],['ปลาดุก',30,'#829bb8'],['เต่าน้ำ',50,'#79b86a'],['ปลาคาร์ป',40,'#f48b56'],['ปลาทอง',35,'#f7bc48']]) insert.run(...s);
@@ -78,14 +81,14 @@ const server=createServer(async(req,res)=>{
  }
  if(path==='/api/release'&&req.method==='POST'){
   const wish=String(b.wish||'').trim();if(wish.length>280)fail('คำอธิษฐานยาวเกิน 280 ตัวอักษร');
-  transaction(()=>{const s=db.prepare('SELECT * FROM species WHERE id=? AND active=1').get(Number(b.id));if(!s)fail('ไม่พบสัตว์');if(!db.prepare('UPDATE inventory SET qty=qty-1 WHERE user_id=? AND species_id=? AND qty>0').run(u.id,s.id).changes)fail('ไม่มีสัตว์ชนิดนี้ในกระเป๋า');const now=Date.now();db.prepare('INSERT INTO releases(user_id,species_id,wish,show_wish,show_name,created,expires) VALUES(?,?,?,?,?,?,?)').run(u.id,s.id,wish,b.show_wish?1:0,b.show_name?1:0,now,now+3600000);});broadcast();return json({ok:true});
+  transaction(()=>{const s=db.prepare('SELECT * FROM species WHERE id=? AND active=1').get(Number(b.id));if(!s)fail('ไม่พบสัตว์');if(!db.prepare('UPDATE inventory SET qty=qty-1 WHERE user_id=? AND species_id=? AND qty>0').run(u.id,s.id).changes)fail('ไม่มีสัตว์ชนิดนี้ในกระเป๋า');const now=Date.now();db.prepare('INSERT INTO releases(user_id,species_id,wish,show_wish,show_name,created,expires) VALUES(?,?,?,?,?,?,?)').run(u.id,s.id,wish,b.show_wish?1:0,b.show_name?1:0,now,now+s.duration_minutes*60000);});broadcast();return json({ok:true});
  }
  if(path.startsWith('/api/admin')){
   if(!u.admin)fail('ไม่มีสิทธิ์',403);
   if(path==='/api/admin'&&req.method==='GET')return json({users:db.prepare('SELECT id,username,coins,admin,disabled FROM users').all(),species:db.prepare('SELECT * FROM species').all(),ledger:db.prepare('SELECT * FROM ledger ORDER BY id DESC LIMIT 200').all(),releases:db.prepare('SELECT * FROM releases ORDER BY id DESC LIMIT 200').all(),stats:{users:db.prepare('SELECT count(*) n FROM users').get().n,releases:db.prepare('SELECT count(*) n FROM releases').get().n,active:river().length}});
   if(path==='/api/admin'&&req.method==='POST'){
    if(b.action==='wallet'){const n=Number(b.amount);if(!Number.isSafeInteger(n)||!n||Math.abs(n)>1000000)fail('จำนวนไม่ถูกต้อง');transaction(()=>{if(!db.prepare('UPDATE users SET coins=coins+? WHERE id=? AND coins+?>=0').run(n,Number(b.id),n).changes)fail('ยอดไม่ถูกต้อง');ledger(Number(b.id),n,'admin','ปรับยอดโดยผู้ดูแล');});}
-   else if(b.action==='species'){const price=Number(b.price);if(!String(b.name||'').trim()||String(b.name).length>40||!Number.isSafeInteger(price)||price<1||price>100000||!/^#[0-9a-f]{6}$/i.test(b.color))fail('ข้อมูลสัตว์ไม่ถูกต้อง');if(b.id)db.prepare('UPDATE species SET name=?,price=?,color=?,active=? WHERE id=?').run(b.name,price,b.color,b.active?1:0,Number(b.id));else db.prepare('INSERT INTO species(name,price,color,active) VALUES(?,?,?,?)').run(b.name,price,b.color,b.active?1:0);}
+   else if(b.action==='species'){const price=Number(b.price),minutes=Number(b.duration_minutes??(b.id?db.prepare('SELECT duration_minutes FROM species WHERE id=?').get(Number(b.id))?.duration_minutes:60));if(!String(b.name||'').trim()||String(b.name).length>40||!Number.isSafeInteger(price)||price<1||price>100000||!Number.isSafeInteger(minutes)||minutes<1||minutes>10080||!/^#[0-9a-f]{6}$/i.test(b.color))fail('ข้อมูลสัตว์ไม่ถูกต้อง');if(b.id)db.prepare('UPDATE species SET name=?,price=?,color=?,active=?,duration_minutes=? WHERE id=?').run(b.name,price,b.color,b.active?1:0,minutes,Number(b.id));else db.prepare('INSERT INTO species(name,price,color,active,duration_minutes) VALUES(?,?,?,?,?)').run(b.name,price,b.color,b.active?1:0,minutes);}
    else if(b.action==='speciesDelete'){db.prepare('UPDATE species SET active=0 WHERE id=?').run(Number(b.id));}
    else if(b.action==='user'){if(Number(b.id)===u.id)fail('แก้ไขบัญชีตนเองไม่ได้');db.prepare('UPDATE users SET disabled=? WHERE id=?').run(b.disabled?1:0,Number(b.id));}
    else if(b.action==='wish'){db.prepare('UPDATE releases SET hidden=? WHERE id=?').run(b.hidden?1:0,Number(b.id));broadcast();}

@@ -4,7 +4,7 @@ const canvas=document.querySelector('#river'), ctx=canvas.getContext('2d',{alpha
 const world=document.createElement('canvas'), g=world.getContext('2d',{alpha:false});
 const H=270;
 let W=480,rows=[],species=[],held=null,release=null,hits=[],visible=true,frame=0,last=0,dirty=true;
-let waterTop=150,waterBottom=238;
+let waterTop=150,waterBottom=238,bucketBottom=237;
 let seed=0;
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
 const pick=a=>a[Math.floor(rand()*a.length)];
@@ -113,12 +113,17 @@ function resize(){
  W=Math.max(180,Math.min(900,Math.round(H*r.width/r.height)));
  // Match the visible portion of the 16:9 background when cover crops it.
  const cover=Math.max(r.width/1920,r.height/1080),offset=(1080*cover-r.height)/2;
+ const dock=document.querySelector('.dock')?.getBoundingClientRect();
+ bucketBottom=dock?Math.max(85,Math.min(H-5,(dock.top-r.top)*H/r.height-3)):H-33;
  waterTop=Math.max(24,((1080*.56*cover-offset)/r.height)*H);
  waterBottom=Math.min(H-36,((1080*.84*cover-offset)/r.height)*H);
  if(waterBottom<waterTop+15){waterTop=H*.56;waterBottom=H*.82;}
  canvas.width=W;canvas.height=H;dirty=true;
 }
-new ResizeObserver(resize).observe(canvas);resize();
+const layoutObserver=new ResizeObserver(resize);
+layoutObserver.observe(canvas);
+const dock=document.querySelector('.dock');if(dock)layoutObserver.observe(dock);
+resize();
 export function setRiver(r,s){rows=r;species=s;dirty=true;}
 export function publicWishes(){return rows.filter(r=>r.expires>Date.now()&&typeof r.wish==='string'&&r.wish.trim());}
 export function setHeld(id){held=species.find(s=>s.id===Number(id))||null;dirty=true;}
@@ -178,9 +183,9 @@ function draw(now){
   fish(x,y,r,t+r.id,dir,scale);hits.push({x,y,scale,r});
  });
  let p=release?(now-release.start)/2400:2;
- drawBucket(ctx,W,H,t,p,held,fish);
+ drawBucket(ctx,W,H,t,p,held,fish,bucketBottom);
  if(release&&p>.28&&p<.7){
-  let b=bucketPosition(W,H),k=(p-.28)/.42,x=(W/2)*(1-k)+W*.53*k,y=(b.y+b.height*.26)*(1-k)+(waterTop+waterBottom)/2*k-Math.sin(k*Math.PI)*15;
+  let b=bucketPosition(W,H,bucketBottom),k=(p-.28)/.42,x=(W/2)*(1-k)+W*.53*k,y=(b.y+b.height*.26)*(1-k)+(waterTop+waterBottom)/2*k-Math.sin(k*Math.PI)*15;
   fish(x,y,release.species,t,1,.9);
  }
  if(release&&p>=.7&&p<1){

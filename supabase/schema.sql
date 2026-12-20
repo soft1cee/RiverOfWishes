@@ -3,7 +3,7 @@ create schema if not exists river;
 revoke all on schema river from public, anon, authenticated;
 create table river.users(id bigint generated always as identity primary key, username text unique not null, hash text not null, coins bigint not null default 200 check(coins>=0), admin boolean not null default false, public_name boolean not null default true, disabled boolean not null default false);
 create table river.sessions(token text primary key,user_id bigint references river.users,expires bigint not null);
-create table river.species(id bigint generated always as identity primary key,name text not null,price integer not null check(price>0),color text not null,active boolean not null default true);
+create table river.species(id bigint generated always as identity primary key,name text not null,price integer not null check(price>0),color text not null,active boolean not null default true,duration_minutes integer not null default 60 check(duration_minutes between 1 and 10080));
 create table river.inventory(user_id bigint references river.users,species_id bigint references river.species,qty integer not null check(qty>=0),primary key(user_id,species_id));
 create table river.ledger(id bigint generated always as identity primary key,user_id bigint references river.users,amount bigint not null,kind text not null,detail text not null,created bigint not null);
 create table river.releases(id bigint generated always as identity primary key,user_id bigint references river.users,species_id bigint references river.species,wish text not null,show_wish boolean not null,show_name boolean not null,hidden boolean not null default false,created bigint not null,expires bigint not null);
@@ -66,7 +66,7 @@ begin
   if s.id is null then raise exception 'ไม่พบสัตว์'; end if;
   update river.inventory set qty=qty-1 where user_id=u.id and species_id=s.id and qty>0;
   if not found then raise exception 'ไม่มีสัตว์ชนิดนี้'; end if;
-  insert into river.releases(user_id,species_id,wish,show_wish,show_name,created,expires) values(u.id,s.id,coalesce(payload->>'wish',''),coalesce((payload->>'show_wish')::boolean,false),coalesce((payload->>'show_name')::boolean,false),ms,ms+3600000);
+  insert into river.releases(user_id,species_id,wish,show_wish,show_name,created,expires) values(u.id,s.id,coalesce(payload->>'wish',''),coalesce((payload->>'show_wish')::boolean,false),coalesce((payload->>'show_name')::boolean,false),ms,ms+s.duration_minutes::bigint*60000);
  elsif action='history' then
   return jsonb_build_object('ledger',(select coalesce(jsonb_agg(to_jsonb(t) order by t.id desc),'[]') from (select * from river.ledger where user_id=u.id order by id desc limit 200)t),
   'releases',(select coalesce(jsonb_agg(to_jsonb(t) order by t.id desc),'[]') from (select r.*,f.name from river.releases r join river.species f on f.id=r.species_id where r.user_id=u.id order by r.id desc limit 200)t));
@@ -87,9 +87,10 @@ begin
    insert into river.ledger(user_id,amount,kind,detail,created) values(uid,n,'admin','ปรับยอดโดยผู้ดูแล',ms);
   elsif a='species' then
    q:=(payload->>'price')::integer;
-   if q not between 1 and 100000 or q is null or char_length(btrim(coalesce(payload->>'name',''))) not between 1 and 40 or coalesce(payload->>'color','') !~ '^#[0-9a-fA-F]{6}$' then raise exception 'ข้อมูลสัตว์ไม่ถูกต้อง'; end if;
-   if uid is null then insert into river.species(name,price,color,active) values(payload->>'name',q,payload->>'color',coalesce((payload->>'active')::boolean,true));
-   else update river.species set name=payload->>'name',price=q,color=payload->>'color',active=coalesce((payload->>'active')::boolean,true) where id=uid; end if;
+   n:=coalesce((payload->>'duration_minutes')::integer,(select duration_minutes from river.species where id=uid),60);
+   if q not between 1 and 100000 or q is null or n not between 1 and 10080 or char_length(btrim(coalesce(payload->>'name',''))) not between 1 and 40 or coalesce(payload->>'color','') !~ '^#[0-9a-fA-F]{6}$' then raise exception 'ข้อมูลสัตว์ไม่ถูกต้อง'; end if;
+   if uid is null then insert into river.species(name,price,color,active,duration_minutes) values(payload->>'name',q,payload->>'color',coalesce((payload->>'active')::boolean,true),n::integer);
+   else update river.species set name=payload->>'name',price=q,color=payload->>'color',active=coalesce((payload->>'active')::boolean,true),duration_minutes=n::integer where id=uid; end if;
   elsif a='speciesDelete' then update river.species set active=false where id=uid;
   elsif a='user' then
    if uid=u.id then raise exception 'แก้ไขบัญชีตนเองไม่ได้'; end if;

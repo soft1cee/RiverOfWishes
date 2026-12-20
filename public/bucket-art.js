@@ -26,33 +26,40 @@ for(let [color,width] of [['#34465a',5],['#86a6ac',3],['#d1ded2',1]]){
 }
 oval('#34536a',28,34,4,4);oval('#c1d6d3',28,33,2,2);
 oval('#34536a',111,34,4,4);oval('#c1d6d3',111,33,2,2);
-// Gloved sleeve and fingers holding the rim.
-poly('#204952',[[111,65],[123,59],[139,71],[139,99],[109,99],[100,81]]);
-poly('#258374',[[111,67],[124,64],[139,77],[139,98],[116,98],[105,80]]);
-poly('#62b596',[[116,69],[125,68],[138,81],[138,86],[119,75]]);
+// Fingers curl around the right rim. The sleeve is drawn from the moving wrist.
+poly('#754838',[[103,55],[114,49],[123,57],[124,68],[118,75],[108,68]]);
+poly('#d68e59',[[106,55],[114,52],[121,58],[121,67],[116,71],[109,65]]);
 poly('#754838',[[103,48],[110,44],[118,48],[123,60],[116,70],[106,68],[101,57]]);
 poly('#d68e59',[[104,48],[111,46],[117,50],[121,59],[115,66],[107,64],[104,56]]);
 rect('#f2b879',106,49,8,3);rect('#aa6845',110,56,8,2);
-export function bucketPosition(w,h){
- let width=Math.min(146,Math.max(78,w*.30)),height=width*100/140;
- return {x:w/2-width/2,y:h-33-height,width,height};
+export function bucketPosition(w,h,bottom=h-33){
+ let width=Math.min(112,Math.max(62,w*.24)),height=width*100/140;
+ return {x:w/2-width/2,y:bottom-height,width,height};
 }
-export function drawBucket(ctx,w,h,t,progress,held,drawFish){
- let b=bucketPosition(w,h),tilt=progress<1?Math.sin(progress*Math.PI):0;
- // Continue the sleeve from the gripping hand to the viewport edge.
- let wristX=b.x+b.width*.83,wristY=b.y+b.height*.66+Math.sin(t*2)*.6;
+export function drawBucket(ctx,w,h,t,progress,held,drawFish,bottom=h-33){
+ let b=bucketPosition(w,h,bottom),angle=progress<1?-Math.sin(progress*Math.PI)*.8:0;
+ let cx=b.x+b.width/2,cy=b.y+b.height/2+Math.sin(t*2)*.6,scale=b.width/140;
+ // Transform the wrist with the bucket so the sleeve stays attached during the pour.
+ let dx=(117-70)*scale,dy=(70-50)*scale;
+ let wristX=cx+dx*Math.cos(angle)-dy*Math.sin(angle),wristY=cy+dx*Math.sin(angle)+dy*Math.cos(angle);
+ let cuff=Math.max(3,7*scale),endX=wristX+Math.max(12,(h-wristY)*.45);
  function sleeve(color,points){
   ctx.fillStyle=color;ctx.beginPath();
   points.forEach(([x,y],i)=>i?ctx.lineTo(Math.round(x),Math.round(y)):ctx.moveTo(Math.round(x),Math.round(y)));
   ctx.closePath();ctx.fill();
  }
- sleeve('#213e50',[[wristX-7,wristY],[wristX+7,wristY-3],[wristX+25,h],[wristX-10,h]]);
- sleeve('#287b70',[[wristX-5,wristY+2],[wristX+6,wristY],[wristX+21,h],[wristX-7,h]]);
- sleeve('#58af92',[[wristX-4,wristY+3],[wristX+1,wristY+1],[wristX+6,h],[wristX-4,h]]);
- sleeve('#dbb66c',[[wristX-6,wristY],[wristX+6,wristY-3],[wristX+8,wristY+2],[wristX-6,wristY+5]]);
- ctx.save();ctx.translate(b.x+b.width/2,b.y+b.height/2+Math.sin(t*2)*.6);
- ctx.rotate(-tilt*.8);ctx.scale(b.width/140,b.height/100);ctx.translate(-70,-50);
+ sleeve('#213e50',[[wristX-cuff,wristY],[wristX+cuff,wristY-cuff/2],[endX+cuff*1.5,h],[endX-cuff*1.5,h]]);
+ sleeve('#287b70',[[wristX-cuff*.7,wristY+1],[wristX+cuff*.8,wristY],[endX+cuff,h],[endX-cuff,h]]);
+ sleeve('#58af92',[[wristX-cuff*.6,wristY+2],[wristX,wristY+1],[endX-cuff*.2,h],[endX-cuff*.7,h]]);
+ sleeve('#dbb66c',[[wristX-cuff,wristY],[wristX+cuff,wristY-cuff/2],[wristX+cuff,wristY+2],[wristX-cuff,wristY+4]]);
+ ctx.save();ctx.translate(cx,cy);
+ ctx.rotate(angle);ctx.scale(scale,scale);ctx.translate(-70,-50);
  ctx.imageSmoothingEnabled=false;ctx.drawImage(art,0,0);
- if(held&&!(progress>.3&&progress<.9))drawFish(ctx,66,26,held,t,1,.42);
+ if(held&&!(progress>.3&&progress<.9)){
+  ctx.save();ctx.beginPath();ctx.ellipse(69,29,34,8,0,0,Math.PI*2);ctx.clip();
+  drawFish(ctx,69,29,held,t,1,.58);ctx.restore();
+  // The front lip covers the water edge and the fish stays inside the opening.
+  oval('#c99351',69,39,24,2);rect('#f8cf80',52,38,32,1);
+ }
  ctx.restore();
 }
