@@ -1,8 +1,8 @@
+import {drawFish} from './fish-art.js';
 const canvas=document.querySelector('#river'), ctx=canvas.getContext('2d',{alpha:true});
 const world=document.createElement('canvas'), g=world.getContext('2d',{alpha:false});
 const H=270;
 let W=480,rows=[],species=[],held=null,release=null,hits=[],visible=true,frame=0,last=0,dirty=true;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=0;
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
 const pick=a=>a[Math.floor(rand()*a.length)];
@@ -61,7 +61,7 @@ function build(){
  rect('#245b59',0,106,W,22);
  for(let x=-8;x<W+15;x+=9+rand()*5)tree(x,112,.55+rand()*.38);
  for(let x=0;x<W;x+=125){
-  prang(x+61,111,.91);temple(x+106,112,.78);
+  prang(x+61,111,1.25);temple(x+106,112,.85);
   prang(x+20,112,.52);
  }
  rect('#654b42',0,116,W,9);rect('#bd8651',0,115,W,3);
@@ -72,9 +72,9 @@ function build(){
   if(rand()<.25){rect('#3d884a',x,y-3,1,4);rect(pick(['#f676a7','#ffd56b','#e7a1df','#fff0ac']),x-1,y-4,3,2);}
  }
  rect('#157c91',0,123,W,147);
- const water=['#2099aa','#24a5b1','#2aafba','#32b8be','#2bb1bb','#239dac'];
+ const water=['#2086c3','#2496d3','#32a5dd','#42b1e8','#36a8df','#258ed0'];
  for(let y=125;y<H;y+=2){
-  rect(y<150?'#42c1c2':y<205?'#239fac':'#19879f',0,y,W,2);
+  rect(y<150?'#459ac2':y<205?'#268fd0':'#167bc6',0,y,W,2);
   for(let x=-10;x<W;x+=5+rand()*11){
    let depth=(y-125)/145;
    rect(pick(water),x,y,3+rand()*(8+depth*12),1+Math.floor(rand()*2));
@@ -109,7 +109,7 @@ function build(){
 function resize(){
  let r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  W=Math.max(180,Math.min(900,Math.round(H*r.width/r.height)));
- canvas.width=W;canvas.height=H;dirty=true;
+ canvas.width=W;canvas.height=H;build();dirty=true;
 }
 new ResizeObserver(resize).observe(canvas);resize();
 export function setRiver(r,s){rows=r;species=s;dirty=true;}
@@ -119,7 +119,8 @@ export function animateRelease(s){release={start:performance.now(),species:s};di
 new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(canvas);
 function pixel(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));}
 function ellipse(c,x,y,rx,ry){for(let j=-ry;j<=ry;j++){let w=Math.round(rx*Math.sqrt(Math.max(0,1-j*j/(ry*ry))));pixel(c,x-w,y+j,w*2+1,1);}}
-function fish(x,y,s,t,dir=1,scale=1){
+function fish(x,y,s,t,dir=1,scale=1){drawFish(ctx,x,y,s,t,dir,scale);}
+function oldFish(x,y,s,t,dir=1,scale=1){
  let kind=(s.species_id||s.id||5)-1,c=s.color||'#e8b34d',tail=Math.round(Math.sin(t*7)*2);
  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(dir*scale,scale);
  if(kind===2){
@@ -139,7 +140,7 @@ function fish(x,y,s,t,dir=1,scale=1){
  ctx.restore();
 }
 function bucket(t,p){
- let x=W-46,y=H-27,tilt=p<1?Math.sin(p*Math.PI):0;
+ let x=W-46,y=H-27+Math.sin(t*2)*.8,tilt=p<1?Math.sin(p*Math.PI):0;
  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(-tilt*.8);
  pixel('#583b39',-21,-11,39,29);pixel('#a66136',-19,-10,35,26);
  for(let i=0;i<6;i++){pixel('#d48a45',-17+i*5,-8,3,23);pixel('#784634',-15+i*5,-8,1,23);}
@@ -154,8 +155,21 @@ function bucket(t,p){
 function draw(now){
  requestAnimationFrame(draw);
  if(!visible||document.hidden||now-last<33)return;
- last=now;let t=reduced?0:now/1000;
- ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);hits=[];
+ last=now;let t=now/1000;
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(world,0,0);hits=[];
+ // Interpolate the lighting through dawn, morning, noon, dusk and night.
+ const lights=[[255,172,132,0.32],[255,238,197,0.08],[255,255,255,0],[255,135,87,0.38],[41,53,112,0.64]];
+ let phase=(t%240)/240*lights.length, a=lights[Math.floor(phase)],b=lights[(Math.floor(phase)+1)%lights.length],v=phase%1;
+ v=v*v*(3-2*v);
+ let light=a.map((n,i)=>n+(b[i]-n)*v);
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=light[3];
+ ctx.fillStyle='rgb('+light.slice(0,3).map(Math.round).join(',')+')';ctx.fillRect(0,0,W,H);ctx.restore();
+ let night=Math.max(0,1-Math.abs(phase-4));
+ if(night>0){
+  ctx.save();ctx.globalAlpha=night*.85;
+  for(let i=0;i<48;i++){let sx=(i*83+17)%W,sy=6+(i*37)%65;pixel('#fff3c7',sx,sy,i%3===0?2:1,1);}
+  ellipse('#fff1ca',W*.78,31,7,7);ctx.restore();
+ }
  for(let i=0;i<18;i++){
   let x=(i*67+t*(3+i%3)+W)%W,y=145+(i*23)%115;
   pixel('#73d2ca',x,y,3+i%5,1);
