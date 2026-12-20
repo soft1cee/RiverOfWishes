@@ -50,11 +50,18 @@ function make(s){
   shape(b,[[15,23],[27,17],[39,17],[46,21],[38,22],[31,23],[23,22]],'#cce4e8');
   dot(b,ink,42,15,3,3);dot(b,glint,42,15);dot(b,dark,46,21,4,1);
  }else if(kind==='พญานาค'){
-  shape(b,[[1,13],[5,19],[9,24],[17,26],[24,22],[30,15],[35,13],[39,16],[39,22],[34,24],[29,21],[23,29],[15,33],[7,30],[2,23]],col);
-  shape(b,[[32,17],[31,11],[34,7],[35,1],[39,7],[42,5],[44,12],[49,14],[51,18],[47,23],[40,24],[35,21]],'#eab84c');
-  shape(b,[[37,14],[42,11],[47,14],[51,18],[46,21],[40,20]],col);
-  dot(b,ink,44,14,3,3);dot(b,glint,44,14);dot(b,'#fff0a0',43,22,5,1);
-  for(let x=8;x<23;x+=3)dot(b,lit,x,27,2,1);
+  const body=[[0,17],[4,22],[9,25],[14,25],[21,19],[26,17],[32,18],[36,15],[40,17],[39,23],[33,25],[27,23],[22,25],[17,30],[10,32],[5,29],[2,24]];
+  shape(b,body,col);
+  for(let y=18;y<31;y++)for(let x=3;x<36;x++){
+   if(inside(x,y,body)&&inside(x-1,y,body)&&inside(x+1,y,body)&&inside(x,y-1,body)&&inside(x,y+1,body))
+    dot(b,y>26?'#eac65d':(x+y)%4===0?lit:col,x,y);
+  }
+  for(let x=7;x<31;x+=4){let y=x<16?25:19;shape(b,[[x,y],[x+1,y-4],[x+4,y-1],[x+3,y+2]],'#eab84c');}
+  shape(b,[[31,17],[30,11],[34,7],[35,1],[39,7],[42,4],[43,11],[48,12],[51,16],[50,20],[46,23],[39,22],[35,24]],'#eab84c');
+  shape(b,[[35,14],[39,11],[44,12],[48,15],[51,16],[49,18],[44,19],[39,18],[36,20]],col);
+  shape(b,[[40,20],[46,19],[50,19],[47,22],[42,23]],'#c05d43');
+  dot(b,'#fff0a0',43,19,2,1);dot(b,'#fff0a0',47,19,2,1);
+  dot(b,ink,41,13,4,3);dot(b,'#ffe39a',42,13,2,1);
  }else if(kind==='แองเกอร์ฟิช'){
   shape(b,[[1,11],[10,16],[16,13],[23,9],[33,10],[41,13],[46,17],[50,19],[49,27],[42,30],[31,30],[19,25],[10,23],[2,28],[4,20]],col);
   shape(b,[[22,13],[18,7],[22,3],[30,2],[36,6],[37,12],[34,12],[33,7],[29,5],[23,6],[21,9],[25,13]],mid);
@@ -107,17 +114,25 @@ function make(s){
   shape(t,[[17,8],[10,5],[2,1],[4,8],[8,12],[4,16],[2,22],[10,19],[17,15]],col);
   for(let y=5;y<20;y++)if(y%3===0)dot(t,lit,7+Math.abs(y-12)/3|0,y,5,1);
  }
- let a={body,tail,noTail:custom||id===3||id===1};cache.set(key,a);return a;
+ let a={body,tail,noTail:custom||id===3||id===1,wave:custom||id===1};cache.set(key,a);return a;
 }
 export function drawFish(ctx,x,y,s,t,dir=1,scale=1){
  let a=make(s);
- ctx.save();ctx.translate(Math.round(x),Math.round(y+Math.sin(t*3)*1.2));ctx.scale(dir*scale*.8,scale*.8);
+ ctx.save();ctx.translate(Math.round(x),Math.round(y+Math.sin(t*3)*1.2));
+ ctx.rotate(Math.sin(t*3)*.035);
+ ctx.scale(dir*scale*.8,scale*.8*(1+Math.sin(t*5)*.025));
  ctx.imageSmoothingEnabled=false;
  if(!a.noTail){
   ctx.save();ctx.translate(-19,0);ctx.scale(.86+Math.sin(t*8)*.14,1);
   ctx.drawImage(a.tail,-16,-12);ctx.restore();
  }
- ctx.drawImage(a.body,-26,-17);ctx.restore();
+ if(a.wave){
+  for(let x=0;x<52;x+=4){
+   const offset=Math.round(Math.sin(t*5+x*.19)*(1-x/52)*2);
+   ctx.drawImage(a.body,x,0,4,34,x-26,-17+offset,4,34);
+  }
+ }else ctx.drawImage(a.body,-26,-17);
+ ctx.restore();
 }
 export function paintFishPreview(canvas,s){
  const ctx=canvas.getContext('2d');

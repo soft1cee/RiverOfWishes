@@ -22,3 +22,19 @@
 .dash-filter{width:min(100%,360px);margin:0 0 14px}
 .dash-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:760px){.dashboard{display:block}.dash-nav{width:100%;padding:14px}.dash-nav nav{display:flex;overflow:auto;margin:12px 0;gap:4px;justify-content:flex-start}.dash-nav nav button{white-space:nowrap;padding:8px}.dash-main{padding:18px}.dash-card{padding:12px}}
+.dashboard{background:#edf2ee;color:#183c35;align-items:flex-start}
+.dash-nav{position:sticky;top:0;min-height:100vh;background:linear-gradient(160deg,#204e47,#12372f);padding:24px 16px}
+.dash-nav nav button{font-size:15px;border:1px solid transparent}
+.dash-nav nav button:hover,.dash-nav nav button[aria-current=page]{background:#326d5c;border-color:#57927c}
+.dash-main{width:100%;max-width:1500px;padding:clamp(16px,3vw,48px)}
+.dash-heading{border-bottom:1px solid #c4d4c9;padding-bottom:16px}
+.dash-card,.stat-card{background:#fffef7;border:1px solid #c6d6cb;box-shadow:0 2px 6px #173c3510;border-radius:12px}
+.dash-search{display:grid;gap:5px;max-width:440px;margin:18px 0;font-weight:bold}
+.dash-search input{width:100%;border-radius:7px}
+.species-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:16px}
+.species-grid .fish-card{border:1px solid #bfd0c3;background:#fffef7}
+.dash-form .fish-preview{width:150px}
+.dash-form input,.dash-form select{border-radius:6px}
+.dash-table tbody tr:hover{background:#e8f2e9}
+[hidden]{display:none!important}
+@media(max-width:900px){.dashboard{display:block}.dash-nav{position:relative;min-height:0;width:100%;padding:14px}.dash-nav nav{display:flex;overflow:auto;gap:5px;margin:12px 0}.dash-nav nav button{white-space:nowrap}.dash-main{padding:16px}}

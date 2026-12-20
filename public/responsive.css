@@ -194,6 +194,12 @@ body.dashboard { min-height: 100vh; min-height: 100dvh; }
 .fish-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #cart { margin-top: 18px; }
 #cart h3 { margin: 0; }
+.fish-select{display:flex;align-items:center;gap:8px;background:#f9edce;border:2px solid #c6a269;border-radius:6px;padding:4px 8px;color:#21453d;min-height:44px}
+.fish-select .fish-preview{width:52px;height:32px}
+.fish-select span{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[hidden]{display:none!important}
+.fish-grid .fish-card{transition:border-color .15s,background .15s}
+.fish-grid .fish-card:hover{border-color:#418672;background:#fff9e9}
 /* Keep the selected animal visible while the wish is being written. */
 dialog:has(#wishForm)::backdrop { background: #103b3240; }
 @media (min-width: 1001px) {
