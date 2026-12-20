@@ -15,3 +15,26 @@ header{background:linear-gradient(110deg,#fff4d6,#f4e4b8);border-bottom:3px soli
 .live-count,.scene-hint{background:#fff0cfed;border-color:#bb9151;color:#684425;border-radius:18px}
 .dock{background:linear-gradient(110deg,#fff1cc,#f6e5b9);border-top:1px solid #c49b55}
 @media(max-width:760px){.scene-title{top:12px;width:76%}.scene-title p{max-width:none}.live-count{bottom:12px}.scene-hint{bottom:42px}}
+html,body{width:100%;height:100%;overflow:hidden}
+body:has(#river) main{height:100dvh}
+body:has(#river) header{position:absolute;top:0;left:0;right:0;z-index:2;height:62px;padding:0 3%;background:#493b47ed;border-bottom:3px solid #e0a752;color:#fff1cd}
+body:has(#river) header .brand,body:has(#river) header .brand small{color:#ffe3a1}
+body:has(#river) header .outline{color:#ffe3a1;border-color:#c49556}
+body:has(#river) .scene{position:absolute;inset:0;width:100%;height:100dvh;min-height:0;max-height:none;border:0}
+canvas#river{width:100%;height:100%;image-rendering:pixelated}
+body:has(#river) .scene-title{top:clamp(76px,13vh,150px);width:70%;pointer-events:none}
+body:has(#river) .scene-title h1{font-size:clamp(28px,4.2vw,70px);line-height:1.18}
+body:has(#river) .live-count{top:76px;right:3%;bottom:auto}
+body:has(#river) .scene-hint{bottom:106px;left:3%}
+body:has(#river) .dock{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:12px 3%;gap:14px;background:#fff0c9f2;border-top:3px solid #bd8945}
+body:has(#river) .dock h2{font-size:20px}
+body:has(#river) .dock .eyebrow,body:has(#river) .dock p{display:none}
+@media(max-width:760px){
+ body:has(#river) header{height:auto;min-height:56px;padding:7px 3%;gap:5px}
+ body:has(#river) header nav{padding:3px 0}
+ body:has(#river) .scene-title{top:105px;width:92%}
+ body:has(#river) .live-count{top:175px;right:3%}
+ body:has(#river) .scene-hint{display:none}
+ body:has(#river) .dock{gap:8px;padding:8px 3%;flex-wrap:wrap}
+ body:has(#river) .dock-info{display:none}
+}
