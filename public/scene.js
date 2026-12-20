@@ -1,8 +1,10 @@
 import {drawFish} from './fish-art.js';
+import {drawBucket,bucketPosition} from './bucket-art.js';
 const canvas=document.querySelector('#river'), ctx=canvas.getContext('2d',{alpha:true});
 const world=document.createElement('canvas'), g=world.getContext('2d',{alpha:false});
 const H=270;
 let W=480,rows=[],species=[],held=null,release=null,hits=[],visible=true,frame=0,last=0,dirty=true;
+let waterTop=150,waterBottom=238;
 let seed=0;
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
 const pick=a=>a[Math.floor(rand()*a.length)];
@@ -109,6 +111,11 @@ function build(){
 function resize(){
  let r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  W=Math.max(180,Math.min(900,Math.round(H*r.width/r.height)));
+ // Match the visible portion of the 16:9 background when cover crops it.
+ const cover=Math.max(r.width/1920,r.height/1080),offset=(1080*cover-r.height)/2;
+ waterTop=Math.max(24,((1080*.56*cover-offset)/r.height)*H);
+ waterBottom=Math.min(H-36,((1080*.84*cover-offset)/r.height)*H);
+ if(waterBottom<waterTop+15){waterTop=H*.56;waterBottom=H*.82;}
  canvas.width=W;canvas.height=H;dirty=true;
 }
 new ResizeObserver(resize).observe(canvas);resize();
@@ -139,7 +146,7 @@ function oldFish(x,y,s,t,dir=1,scale=1){
  }
  ctx.restore();
 }
-function bucket(t,p){
+function oldBucket(t,p){
  let x=W-46,y=H-27+Math.sin(t*2)*.8,tilt=p<1?Math.sin(p*Math.PI):0;
  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(-tilt*.8);
  pixel('#583b39',-21,-11,39,29);pixel('#a66136',-19,-10,35,26);
@@ -165,19 +172,19 @@ function draw(now){
   if(r.expires<=Date.now())return;
   let a=t*(.20+(r.id%4)*.025)+r.id*2.399;
   let x=W*.5+Math.sin(a)*W*.37;
-  let y=160+((r.id*31)%65)+Math.sin(a*1.7+r.id)*10;
-  let dir=Math.cos(a)>=0?1:-1,scale=.7+(y-150)/110;
+  let y=waterTop+(waterBottom-waterTop)*(.12+((r.id*31)%100)/125)+Math.sin(a*1.7+r.id)*Math.min(7,(waterBottom-waterTop)*.06);
+  let dir=Math.cos(a)>=0?1:-1,scale=.75+(y-waterTop)/Math.max(90,waterBottom-waterTop)*.5;
   ellipse('#177d91',x,y+4,11*scale,2);
   fish(x,y,r,t+r.id,dir,scale);hits.push({x,y,scale,r});
  });
  let p=release?(now-release.start)/2400:2;
- bucket(t,p);
+ drawBucket(ctx,W,H,t,p,held,fish);
  if(release&&p>.28&&p<.7){
-  let k=(p-.28)/.42,x=(W-46)*(1-k)+W*.53*k,y=(H-40)*(1-k)+H*.72*k-Math.sin(k*Math.PI)*15;
+  let b=bucketPosition(W,H),k=(p-.28)/.42,x=(W/2)*(1-k)+W*.53*k,y=(b.y+b.height*.26)*(1-k)+(waterTop+waterBottom)/2*k-Math.sin(k*Math.PI)*15;
   fish(x,y,release.species,t,1,.9);
  }
  if(release&&p>=.7&&p<1){
-  let k=(p-.7)/.3,x=W*.53,y=H*.72;
+  let k=(p-.7)/.3,x=W*.53,y=(waterTop+waterBottom)/2;
   ellipse('#85ddd2',x,y,4+k*17,1+k*2);
   for(let i=0;i<8;i++){let a=i*.8;pixel('#b6f1df',x+Math.cos(a)*k*15,y-Math.sin(k*Math.PI)*(4+i),2,2);}
  }
@@ -186,6 +193,6 @@ function draw(now){
 }
 export function hitFish(x,y){
  let r=canvas.getBoundingClientRect(),px=(x-r.left)*W/r.width,py=(y-r.top)*H/r.height;
- return hits.find(h=>Math.abs(h.x-px)<14*h.scale&&Math.abs(h.y-py)<7*h.scale)?.r||null;
+ return hits.find(h=>Math.abs(h.x-px)<27*h.scale&&Math.abs(h.y-py)<12*h.scale)?.r||null;
 }
 requestAnimationFrame(draw);
