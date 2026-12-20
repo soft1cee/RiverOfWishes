@@ -32,14 +32,25 @@ function temple(x,y,k){
  }
  R('#ffd371',-1,-43,2,8);R('#fff2a7',0,-45,1,3);
 }
+function prang(x,y,k){
+ const R=(c,a,b,w,h)=>rect(c,x+a*k,y+b*k,w*k,h*k);
+ R('#744d48',-22,-5,44,7);R('#d18c60',-21,-7,42,4);
+ for(let i=0;i<11;i++){
+  let w=18-i*1.25,b=-9-i*5;
+  R('#794c48',-w,b,w*2,6);R('#cc8155',-w+1,b,w*2-2,4);
+  R('#f1b978',-w,b,2*w,1);
+  for(let a=-w+3;a<w-2;a+=4){R('#86534a',a,b+1,1,3);R('#f8c384',a+1,b+1,1,2);}
+ }
+ R('#f4b66b',-2,-66,4,5);R('#ffdb91',-1,-72,2,7);
+}
 function build(){
  seed=1947;world.width=W;world.height=H;
- const sky=['#68436b','#865074','#ad6078','#d77675','#ef9267','#ffb85e','#ffd477','#ffe399'];
+ const sky=['#2988f5','#3492fa','#419cff','#55a6ff','#6bb2ff','#83bfff','#9ecfff','#b7dcff'];
  sky.forEach((c,i)=>rect(c,0,i*13,W,14));
- oval('#ffb858',W*.73,48,22,22);oval('#fff1a5',W*.73,46,18,18);
- for(let i=0;i<22;i++){
+ for(let i=0;i<Math.ceil(W/19);i++){
   let x=rand()*W,y=9+rand()*65,w=8+rand()*25;
-  rect('#df8174',x,y+3,w,2);rect('#ffc180',x+3,y,w-5,3);rect('#ffdb92',x+7,y-2,w*.45,2);
+  rect('#a7caff',x,y+3,w,2);rect('#d6e7ff',x+3,y,w-5,3);rect('#f5f5ed',x+7,y-2,w*.45,2);
+  if(w>20){rect('#e5efff',x+9,y-5,9,4);rect('#f5f5ed',x+12,y-7,5,3);}
  }
  for(let layer=0;layer<3;layer++){
   let base=101+layer*9,col=['#a5687d','#735e77','#426878'][layer];
@@ -49,7 +60,10 @@ function build(){
  }
  rect('#245b59',0,106,W,22);
  for(let x=-8;x<W+15;x+=9+rand()*5)tree(x,112,.55+rand()*.38);
- for(let x=0;x<W;x+=65+rand()*45)temple(x+15,111,.58+rand()*.28);
+ for(let x=0;x<W;x+=125){
+  prang(x+61,111,.91);temple(x+106,112,.78);
+  prang(x+20,112,.52);
+ }
  rect('#654b42',0,116,W,9);rect('#bd8651',0,115,W,3);
  rect('#579b45',0,112,W,4);
  for(let x=0;x<W;x+=2){
@@ -65,6 +79,14 @@ function build(){
    let depth=(y-125)/145;
    rect(pick(water),x,y,3+rand()*(8+depth*12),1+Math.floor(rand()*2));
   }
+ }
+ // Reflect the far shore in broken horizontal bands.
+ for(let y=0;y<62;y+=2){
+  let shift=Math.round(Math.sin(y*1.8)*3);
+  g.save();g.globalAlpha=.42*(1-y/75);
+  g.translate(shift,0);g.scale(1,-1);
+  g.drawImage(world,0,123-y-2,W,2,0,-(125+y),W,2);
+  g.restore();
  }
  rect('#82dbcb',0,123,W,2);
  for(let i=0;i<W/6;i++)rect('#a7e6cf',rand()*W,125+rand()*4,2+rand()*5,1);
