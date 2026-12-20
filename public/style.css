@@ -38,7 +38,7 @@ body:has(#river) .dock .eyebrow,body:has(#river) .dock p{display:none}
  body:has(#river) .dock{gap:8px;padding:8px 3%;flex-wrap:wrap}
  body:has(#river) .dock-info{display:none}
 }
-body:has(#river) .scene{background:#398fe8}
+body:has(#river) .scene{background:#176bb0 url('/ayutthaya-cycle.gif') center center / 100% 100% no-repeat}
 .fish-tip,.floating-wish{position:fixed;z-index:5;pointer-events:none;background:#fff1cbf5;color:#593b27;border:2px solid #b48342;box-shadow:0 3px 0 #6d482f55;border-radius:8px;padding:10px 14px;max-width:min(280px,85vw);overflow-wrap:anywhere;font-size:14px}
 .fish-tip strong,.floating-wish strong{display:block;color:#916026;font-size:11px;margin-bottom:4px}
 .floating-wish{right:3%;top:115px;animation:wish-in .35s ease-out}
@@ -46,3 +46,13 @@ body:has(#river) .scene{background:#398fe8}
 @keyframes wish-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.floating-wish{top:195px}}
 @media(prefers-reduced-motion:reduce){.floating-wish{animation:none}}
+/* Layered game panels with bright bevels and jewel-toned accents. */
+body:has(#river) header{background:linear-gradient(180deg,#234966f5,#132e49f5);border-bottom:3px solid #eabf72;box-shadow:0 3px 0 #132d43aa}
+body:has(#river) header .brand,body:has(#river) header .brand small{color:#ffe8b0}
+body:has(#river) header nav button{color:#fff0c5;text-shadow:1px 2px #11293d}
+body:has(#river) header .logo{background:linear-gradient(#dc9a48,#9c542a);border-color:#ffd48a}
+body:has(#river) .dock{background:linear-gradient(180deg,#284d62f2,#193749f5);color:#fff0ce;border-top:2px solid #d7ad68;box-shadow:0 -3px 0 #18304488}
+body:has(#river) .primary,.dashboard .primary{background:linear-gradient(#369b82,#176852);border:2px solid #efc87d;box-shadow:0 3px 0 #173b3e,inset 0 1px #ffffff66;border-radius:5px}
+body:has(#river) .dock select{background:#f9edce;border:2px solid #c6a269;border-radius:5px}
+body:has(#river) .live-count,body:has(#river) .scene-hint{background:#193c55e8;color:#ffe6aa;border-color:#dcb46f}
+body:has(#river) dialog{background:linear-gradient(#fff3d8,#e9d5ad);border:2px solid #a57a40;border-radius:10px;box-shadow:0 5px 0 #59412e,0 15px 50px #10283d77}

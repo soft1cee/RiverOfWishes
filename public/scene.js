@@ -109,7 +109,7 @@ function build(){
 function resize(){
  let r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  W=Math.max(180,Math.min(900,Math.round(H*r.width/r.height)));
- canvas.width=W;canvas.height=H;build();dirty=true;
+ canvas.width=W;canvas.height=H;dirty=true;
 }
 new ResizeObserver(resize).observe(canvas);resize();
 export function setRiver(r,s){rows=r;species=s;dirty=true;}
@@ -156,20 +156,7 @@ function draw(now){
  requestAnimationFrame(draw);
  if(!visible||document.hidden||now-last<33)return;
  last=now;let t=now/1000;
- ctx.imageSmoothingEnabled=false;ctx.drawImage(world,0,0);hits=[];
- // Interpolate the lighting through dawn, morning, noon, dusk and night.
- const lights=[[255,172,132,0.32],[255,238,197,0.08],[255,255,255,0],[255,135,87,0.38],[41,53,112,0.64]];
- let phase=(t%240)/240*lights.length, a=lights[Math.floor(phase)],b=lights[(Math.floor(phase)+1)%lights.length],v=phase%1;
- v=v*v*(3-2*v);
- let light=a.map((n,i)=>n+(b[i]-n)*v);
- ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=light[3];
- ctx.fillStyle='rgb('+light.slice(0,3).map(Math.round).join(',')+')';ctx.fillRect(0,0,W,H);ctx.restore();
- let night=Math.max(0,1-Math.abs(phase-4));
- if(night>0){
-  ctx.save();ctx.globalAlpha=night*.85;
-  for(let i=0;i<48;i++){let sx=(i*83+17)%W,sy=6+(i*37)%65;pixel('#fff3c7',sx,sy,i%3===0?2:1,1);}
-  ellipse('#fff1ca',W*.78,31,7,7);ctx.restore();
- }
+ ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);hits=[];
  for(let i=0;i<18;i++){
   let x=(i*67+t*(3+i%3)+W)%W,y=145+(i*23)%115;
   pixel('#73d2ca',x,y,3+i%5,1);
