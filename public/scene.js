@@ -2,15 +2,15 @@ import * as THREE from './three.module.js';
 
 const canvas=document.querySelector('#river');
 let renderer;
-try { renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'}); }
+try { renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'}); }
 catch { canvas.insertAdjacentHTML('afterend','<p class="webgl-error">กรุณาเปิดใช้งาน WebGL เพื่อชมแม่น้ำ 3D</p>'); }
 if(!renderer) throw new Error('WebGL unavailable');
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.25;
 const scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x92c8c4,.019);
+scene.fog=new THREE.FogExp2(0xe8bd86,.014);
 const camera=new THREE.PerspectiveCamera(57,1,.1,120);
 camera.position.set(0,3.1,12);camera.lookAt(0,1.05,-9);scene.add(camera);
 const hemi=new THREE.HemisphereLight(0xd3f6ff,0x77618e,2.1);scene.add(hemi);
@@ -25,11 +25,17 @@ function mesh(geo,c,parent=scene,opts={}){let m=new THREE.Mesh(geo,material(c,op
 function pos(m,x,y,z){m.position.set(x,y,z);return m;}
 const sphere=new THREE.IcosahedronGeometry(1,1), leaf=new THREE.IcosahedronGeometry(1,0);
 function blob(parent,c,x,y,z,a,b,d,geo=sphere){let m=mesh(geo,c,parent);pos(m,x,y,z);m.scale.set(a,b,d);return m;}
-function cone(parent,c,x,y,z,top,base,h,n=8){return pos(mesh(new THREE.CylinderGeometry(top,base,h,n),c,parent),x,y,z);}
+const coneGeometries=new Map();
+function cone(parent,c,x,y,z,top,base,h,n=8){
+ const ratio=Math.round(top/base*10)/10,key=n+':'+ratio;
+ if(!coneGeometries.has(key))coneGeometries.set(key,new THREE.CylinderGeometry(ratio,1,1,n));
+ const m=mesh(coneGeometries.get(key),c,parent);
+ m.scale.set(base,h,base);return pos(m,x,y,z);
+}
 function box(parent,c,x,y,z,a,b,d){return pos(mesh(new THREE.BoxGeometry(a,b,d),c,parent),x,y,z);}
 function ring(parent,c,r,t){let m=mesh(new THREE.TorusGeometry(r,t,5,32),c,parent);m.rotation.x=Math.PI/2;return m;}
 function canvasTexture(w,h,draw){let c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);let t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
-const sky=canvasTexture(32,256,(g,w,h)=>{let gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#284770');gr.addColorStop(.42,'#70b5c6');gr.addColorStop(.72,'#ffc790');gr.addColorStop(1,'#f6d7a2');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+const sky=canvasTexture(32,256,(g,w,h)=>{let gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#743e38');gr.addColorStop(.4,'#e9853f');gr.addColorStop(.72,'#ffc778');gr.addColorStop(1,'#ffe0a0');g.fillStyle=gr;g.fillRect(0,0,w,h);});
 scene.background=sky;
 const sunDisk=new THREE.Mesh(new THREE.CircleGeometry(2.8,40),new THREE.MeshBasicMaterial({color:0xffe5a3,fog:false}));pos(sunDisk,-12,8,-42);scene.add(sunDisk);
 for(let i=0;i<36;i++){let x=(random()-.5)*110,z=-30-random()*35;blob(scene,pick([0x547b81,0x426f78,0x68898a]),x,0,z,4+random()*9,4+random()*11,4+random()*7,leaf);}
@@ -119,7 +125,7 @@ scene.updateMatrixWorld(true);
 const batches=new Map();
 scene.traverse(o=>{
  if(!o.isMesh || o===sunDisk)return;
- let key=o.geometry.type+JSON.stringify(o.geometry.parameters||{})+o.material.uuid;
+ let key=o.geometry.uuid+o.material.uuid;
  if(!batches.has(key))batches.set(key,[]);
  batches.get(key).push(o);
 });
@@ -135,12 +141,12 @@ const waterTex=canvasTexture(512,512,(g,w,h)=>{
  for(let i=0;i<6500;i++){let x=random()*w,y=random()*h;g.fillStyle=pick(['#60c6c655','#43a7bd77','#11698766','#a1dfcc44']);g.fillRect(x,y,2+random()*13,1+random()*2);}
 });
 waterTex.wrapS=waterTex.wrapT=THREE.RepeatWrapping;waterTex.repeat.set(8,2);
-const waterGeo=new THREE.PlaneGeometry(100,23,160,48);waterGeo.rotateX(-Math.PI/2);
+const waterGeo=new THREE.PlaneGeometry(100,23,48,16);waterGeo.rotateX(-Math.PI/2);
 const water=new THREE.Mesh(waterGeo,new THREE.MeshStandardMaterial({map:waterTex,color:0x53b8c5,roughness:.27,metalness:.18,side:THREE.DoubleSide}));
 pos(water,0,0,0);scene.add(water);
 const waterPos=waterGeo.attributes.position, base=Float32Array.from(waterPos.array);
 const glints=[];
-for(let i=0;i<150;i++){
+for(let i=0;i<35;i++){
  let m=mesh(new THREE.PlaneGeometry(1,1),pick([0x64c8c8,0x81d6d0,0x3ca6b9]),scene,{transparent:true,opacity:.43,depthWrite:false});
  m.rotation.x=-Math.PI/2;let x=(random()-.5)*65,z=(random()-.5)*20;pos(m,x,.045+random()*.015,z);m.scale.set(.15+random()*.7,.015+random()*.035,1);glints.push({m,x,phase:random()*6.28});
 }
@@ -223,9 +229,16 @@ function splashAt(v){
 }
 function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(canvas);resize();
+let inView=true;
+new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;}).observe(canvas);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastFrame=0;
 function tick(now){
+ requestAnimationFrame(tick);
+ if(document.hidden || !inView || now-lastFrame<33)return;
+ lastFrame=now;
  let t=now*.001;
+ if(reduced)t=0;
  for(let i=0;i<waterPos.count;i++){let x=base[i*3],z=base[i*3+2];waterPos.setY(i,.025*Math.sin(x*1.6+t*1.3)+.018*Math.cos(z*2.6+x*.7-t*1.5));}
  waterPos.needsUpdate=true;waterGeo.computeVertexNormals();waterTex.offset.x=t*.008;
  for(let {m,x,phase} of glints){m.position.x=x+Math.sin(t*.6+phase)*.35;}
@@ -262,6 +275,5 @@ function tick(now){
  if(p>=1)release=null;
  splashes=splashes.filter(s=>{let k=(now-s.start)/850;if(k>=1){scene.remove(s.group);return false;}s.ripple.scale.setScalar(1+k*4);s.ripple.material.transparent=true;s.ripple.material.opacity=1-k;for(let d of s.drops){pos(d.m,Math.cos(d.a)*k*d.vel,Math.sin(k*Math.PI)*d.vel*.6,Math.sin(d.a)*k*d.vel);}return true;});
  renderer.render(scene,camera);
- requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);

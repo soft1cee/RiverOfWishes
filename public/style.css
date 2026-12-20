@@ -6,3 +6,12 @@ canvas#river{image-rendering:auto;cursor:default}
 .scene-title p{color:#fff3dc}
 .webgl-error{position:absolute;inset:35% 10%;text-align:center;color:white}
 @media(max-width:760px){.scene{height:55vh;min-height:350px}.scene-title h1{font-size:24px}}
+header{background:linear-gradient(110deg,#fff4d6,#f4e4b8);border-bottom:3px solid #b58a43}
+.brand{color:#573b28}.logo{background:#965629;border-color:#e9c470;box-shadow:0 2px 0 #694222}
+.scene-title{top:6%;left:50%;transform:translateX(-50%);width:80%;text-align:center;color:#fff0c6;text-shadow:0 2px 5px #67371f,0 0 16px #773a24}
+.scene-title h1{font-size:clamp(26px,3.5vw,54px)}
+.scene-title .eyebrow{background:#743c29cc;color:#ffdf99;border-color:#e0b365}
+.scene-title p{color:#fff4d6}
+.live-count,.scene-hint{background:#fff0cfed;border-color:#bb9151;color:#684425;border-radius:18px}
+.dock{background:linear-gradient(110deg,#fff1cc,#f6e5b9);border-top:1px solid #c49b55}
+@media(max-width:760px){.scene-title{top:12px;width:76%}.scene-title p{max-width:none}.live-count{bottom:12px}.scene-hint{bottom:42px}}

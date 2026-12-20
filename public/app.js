@@ -24,7 +24,7 @@ function auth(register){panel='auth';open(register?'สร้างบัญช�
 }
 function profile(){if(!state.user)return auth(false);panel='profile';open('บัญชีของฉัน','<div class="stack"><label class="field">ชื่อผู้ใช้<input id="profileName" maxlength="24" value="'+esc(state.user.username)+'"></label><label class="check"><input id="publicName" type="checkbox" '+(state.user.public_name?'checked':'')+'> เปิดเผยชื่อเมื่อปล่อยสัตว์</label><button id="saveProfile" class="primary">บันทึก</button>'+(state.user.admin?'<button id="admin" class="secondary">จัดการเว็บไซต์</button>':'')+'<button id="logout" class="secondary">ออกจากระบบ</button></div>');
  $('#saveProfile').onclick=guard(async()=>{await api('profile',{username:$('#profileName').value,public_name:$('#publicName').checked});await refresh();modal.close();toast('บันทึกแล้ว')});
- $('#logout').onclick=guard(async()=>{await api('logout',{});await refresh();modal.close()});if($('#admin'))$('#admin').onclick=guard(admin);
+ $('#logout').onclick=guard(async()=>{await api('logout',{});await refresh();modal.close()});if($('#admin'))$('#admin').onclick=()=>location.href='/admin.html';
 }
 function shop(){panel='shop';open('ร้านสัตว์น้ำ','<div id="products">'+state.species.map(s=>'<div class="row"><span class="swatch" style="background:'+esc(s.color)+'"></span><div style="flex:1"><strong>'+esc(s.name)+'</strong><br><small>◈ '+money(s.price)+' เหรียญ</small></div><button data-add="'+s.id+'">+ เพิ่ม</button></div>').join('')+'</div><div id="cart" class="stack"></div>');
  content.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let id=b.dataset.add;cart[id]=Math.min(50,(cart[id]||0)+1);drawCart()});drawCart();

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จัดการเว็บไซต์ | River of Wishes</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/dashboard.css">
+</head>
+<body class="dashboard">
+<aside class="dash-nav">
+ <a class="brand" href="/"><span class="logo">≈</span><span>River of Wishes<small>ระบบผู้ดูแล</small></span></a>
+ <nav aria-label="หมวดหมู่ผู้ดูแล">
+  <button data-section="overview">ภาพรวม</button>
+  <button data-section="users">ผู้ใช้</button>
+  <button data-section="wallet">กระเป๋าเหรียญ</button>
+  <button data-section="species">สัตว์น้ำและราคา</button>
+  <button data-section="ledger">ธุรกรรม</button>
+  <button data-section="river">ติดตามแม่น้ำ</button>
+  <button data-section="wishes">คำอธิษฐาน</button>
+ </nav>
+ <a class="back-link" href="/">← กลับหน้าแม่น้ำ</a>
+</aside>
+<main class="dash-main">
+ <div class="dash-heading"><div><span class="eyebrow">RIVER OF WISHES</span><h1 id="dashTitle">ภาพรวม</h1></div><button class="secondary" id="reload">รีเฟรช</button></div>
+ <p id="status" role="status">กำลังตรวจสอบสิทธิ์…</p>
+ <section id="dashContent"></section>
+</main>
+<script type="module" src="/dashboard.js"></script>
+</body></html>
