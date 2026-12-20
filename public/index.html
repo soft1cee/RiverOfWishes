@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>River of Wishes — สายน้ำแห่งคำอธิษฐาน</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><a class="brand" href="/" aria-label="River of Wishes"><span class="logo">≈</span><span>River of Wishes<small>สายน้ำแห่งคำอธิษฐาน</small></span></a><nav><button data-panel="shop">ร้านสัตว์น้ำ</button><button data-panel="bag">กระเป๋า</button><button data-panel="history">ประวัติ</button></nav><div class="account"><span id="coins" class="coin">◈ <b>—</b></span><button id="account" class="outline">เข้าสู่ระบบ</button></div></header>
+<main><section class="scene" aria-label="แม่น้ำจำลอง"><canvas id="river"></canvas><div class="scene-title"><div class="eyebrow"><i></i> LIVE RIVER</div><h1>สายน้ำแห่งคำอธิษฐาน</h1><p>ปล่อยสัตว์น้ำ ส่งต่อความปรารถนาดีไปกับสายน้ำ</p></div><div class="live-count" id="liveCount">● แม่น้ำส่วนกลาง</div><div class="scene-hint">คลิกสัตว์น้ำในแม่น้ำเพื่ออ่านคำอธิษฐาน</div></section>
+<section class="dock"><div class="dock-info"><span class="eyebrow">RIVER RITUAL</span><h2>ร่วมปล่อยสัตว์น้ำ</h2><p>เลือกสัตว์น้ำและเขียนคำอธิษฐานของคุณ</p></div><div class="ritual"><label for="selected">สัตว์น้ำในกระเป๋า</label><select id="selected"><option value="">ยังไม่มีสัตว์น้ำ</option></select></div><button id="release" class="primary">✦ &nbsp; เขียนคำอธิษฐานและปล่อย</button></section></main>
+<dialog id="modal"><div class="modal-head"><div><span class="eyebrow">RIVER OF WISHES</span><h2 id="modalTitle"></h2></div><button id="close" aria-label="ปิด">×</button></div><div id="content"></div></dialog><div id="toast" role="status"></div>
+<script type="module" src="/app.js"></script></body></html>

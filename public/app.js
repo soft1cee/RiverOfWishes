@@ -1,0 +1,68 @@
+import {setRiver,animateRelease,hitFish} from './scene.js';
+const $=s=>document.querySelector(s), modal=$('#modal'), content=$('#content');
+let state={species:[],inventory:[],river:[],user:null},panel='',cart={},timer;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Number(n).toLocaleString('th-TH');
+const date=n=>new Date(n).toLocaleString('th-TH');
+function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.display='none',3500)}
+async function api(path,data){let r=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)throw Error(j.error);return j}
+function guard(fn){return async e=>{try{await fn(e)}catch(err){toast(err.message)}}}
+async function refresh(){state=await api('state');render()}
+function render(){
+ $('#coins b').textContent=state.user?money(state.user.coins):'—';
+ $('#account').textContent=state.user?state.user.username:'เข้าสู่ระบบ';
+ let old=$('#selected').value;
+ $('#selected').innerHTML=state.inventory.length?state.inventory.map(i=>{let s=state.species.find(s=>s.id===i.species_id);return s?'<option value="'+s.id+'">'+esc(s.name)+' × '+i.qty+'</option>':''}).join(''):'<option value="">ยังไม่มีสัตว์น้ำ</option>';
+ if([...$('#selected').options].some(o=>o.value===old))$('#selected').value=old;
+ updateRiver(state.river);
+}
+function updateRiver(rows){state.river=rows;setRiver(rows,state.species);$('#liveCount').textContent='● แม่น้ำส่วนกลาง · '+money(rows.length)+' ตัว'}
+function open(title,html){$('#modalTitle').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal()}
+function need(){if(state.user)return true;auth(false);toast('เข้าสู่ระบบเพื่อร่วมกิจกรรม');return false}
+function auth(register){panel='auth';open(register?'สร้างบัญชี':'เข้าสู่ระบบ','<form id="authForm"><label class="field">ชื่อผู้ใช้<input name="username" required minlength="3" maxlength="24" autocomplete="username"></label><label class="field">รหัสผ่าน<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label><button class="primary">'+(register?'สร้างบัญชี · รับ 200 เหรียญ':'เข้าสู่ระบบ')+'</button><button type="button" class="secondary" id="switch">'+(register?'มีบัญชีแล้ว':'สร้างบัญชีใหม่')+'</button></form>');
+ $('#switch').onclick=()=>auth(!register);$('#authForm').onsubmit=guard(async e=>{e.preventDefault();await api(register?'register':'login',Object.fromEntries(new FormData(e.target)));await refresh();modal.close();toast('เข้าสู่ระบบแล้ว')});
+}
+function profile(){if(!state.user)return auth(false);panel='profile';open('บัญชีของฉัน','<div class="stack"><label class="field">ชื่อผู้ใช้<input id="profileName" maxlength="24" value="'+esc(state.user.username)+'"></label><label class="check"><input id="publicName" type="checkbox" '+(state.user.public_name?'checked':'')+'> เปิดเผยชื่อเมื่อปล่อยสัตว์</label><button id="saveProfile" class="primary">บันทึก</button>'+(state.user.admin?'<button id="admin" class="secondary">จัดการเว็บไซต์</button>':'')+'<button id="logout" class="secondary">ออกจากระบบ</button></div>');
+ $('#saveProfile').onclick=guard(async()=>{await api('profile',{username:$('#profileName').value,public_name:$('#publicName').checked});await refresh();modal.close();toast('บันทึกแล้ว')});
+ $('#logout').onclick=guard(async()=>{await api('logout',{});await refresh();modal.close()});if($('#admin'))$('#admin').onclick=guard(admin);
+}
+function shop(){panel='shop';open('ร้านสัตว์น้ำ','<div id="products">'+state.species.map(s=>'<div class="row"><span class="swatch" style="background:'+esc(s.color)+'"></span><div style="flex:1"><strong>'+esc(s.name)+'</strong><br><small>◈ '+money(s.price)+' เหรียญ</small></div><button data-add="'+s.id+'">+ เพิ่ม</button></div>').join('')+'</div><div id="cart" class="stack"></div>');
+ content.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let id=b.dataset.add;cart[id]=Math.min(50,(cart[id]||0)+1);drawCart()});drawCart();
+}
+function drawCart(){let entries=Object.entries(cart).filter(([,q])=>q>0);let total=entries.reduce((a,[id,q])=>a+(state.species.find(s=>s.id==id)?.price||0)*q,0);
+ $('#cart').innerHTML='<h3>ตะกร้า</h3>'+entries.map(([id,q])=>'<div class="row">'+esc(state.species.find(s=>s.id==id)?.name)+' × '+q+' <button data-minus="'+id+'">−</button></div>').join('')+'<strong>รวม ◈ '+money(total)+'</strong><button class="primary" id="checkout" '+(!total?'disabled':'')+'>ซื้อสัตว์น้ำ</button>';
+ content.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{cart[b.dataset.minus]--;drawCart()});
+ $('#checkout').onclick=guard(async()=>{if(!need())return;await api('buy',{items:entries.map(([id,qty])=>({id:Number(id),qty}))});cart={};await refresh();modal.close();toast('ซื้อสัตว์น้ำสำเร็จ')});
+}
+function bag(){if(!need())return;panel='bag';open('กระเป๋าสัตว์น้ำ',state.inventory.length?state.inventory.map(i=>'<div class="row"><strong>'+esc(state.species.find(s=>s.id===i.species_id)?.name||'สัตว์น้ำ')+' × '+i.qty+'</strong><button data-pick="'+i.species_id+'">เลือกปล่อย</button></div>').join(''):'<p>กระเป๋ายังว่าง</p><button id="goShop" class="primary">ไปร้านสัตว์น้ำ</button>');
+ content.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('#selected').value=b.dataset.pick;wish()});if($('#goShop'))$('#goShop').onclick=shop;
+}
+function wish(){if(!need())return;let s=state.species.find(s=>s.id===Number($('#selected').value));if(!s)return bag();panel='wish';
+ open('คำอธิษฐานก่อนปล่อย','<form id="wishForm"><strong>'+esc(s.name)+'</strong><label class="field">เลือกข้อความสำเร็จรูป<select id="preset"><option value="">เขียนเอง</option><option>ขอให้มีสุขภาพแข็งแรง</option><option>ขอให้ครอบครัวมีความสุข</option><option>ขอให้พบความสงบและความสำเร็จ</option></select></label><label class="field">คำอธิษฐาน<textarea name="wish" maxlength="280" placeholder="เขียนคำอธิษฐานของคุณ"></textarea></label><label class="check"><input type="checkbox" name="show_wish" checked> อนุญาตให้ผู้อื่นอ่านข้อความ</label><label class="check"><input type="checkbox" name="show_name" '+(state.user.public_name?'checked':'')+'> เปิดเผยชื่อ</label><button class="primary">✦ ปล่อยสัตว์น้ำ</button></form>');
+ $('#preset').onchange=e=>{if(e.target.value)$('[name=wish]').value=e.target.value};
+ $('#wishForm').onsubmit=guard(async e=>{e.preventDefault();let f=new FormData(e.target);await api('release',{id:s.id,wish:f.get('wish'),show_wish:f.has('show_wish'),show_name:f.has('show_name')});modal.close();animateRelease(s);await refresh();toast('ปล่อยสัตว์น้ำแล้ว อยู่ในแม่น้ำ 1 ชั่วโมง')});
+}
+async function history(){if(!need())return;let h=await api('history');panel='history';open('ประวัติของฉัน','<h3>การปล่อยสัตว์น้ำ</h3><div class="admin-list">'+(h.releases.map(r=>'<div class="row"><div>'+esc(r.name)+'<br><small>'+date(r.created)+'</small><br>'+esc(r.wish)+'</div></div>').join('')||'ยังไม่มีประวัติ')+'</div><h3>กระเป๋าเหรียญ</h3><div class="admin-list">'+(h.ledger.map(l=>'<div class="row"><div>'+esc(l.detail)+'<br><small>'+date(l.created)+'</small></div><b>'+(l.amount>0?'+':'')+l.amount+'</b></div>').join('')||'ยังไม่มีรายการ')+'</div>')}
+async function admin(){let a=await api('admin');panel='admin';open('จัดการเว็บไซต์','<p>ผู้ใช้ '+a.stats.users+' · ปล่อยทั้งหมด '+a.stats.releases+' · ในแม่น้ำ '+a.stats.active+'</p><div class="tabs">'+['users','species','ledger','releases'].map((k,i)=>'<button class="secondary" data-tab="'+k+'">'+['ผู้ใช้ / เหรียญ','สัตว์น้ำ','ธุรกรรม','แม่น้ำ / คำอธิษฐาน'][i]+'</button>').join('')+'</div><div id="adminBody"></div>');
+ const area=$('#adminBody');async function act(b){await api('admin',b);await refresh();await admin();toast('บันทึกแล้ว')}
+ function tab(k){
+ if(k==='users'){area.innerHTML=a.users.map(u=>'<div class="row"><span>'+esc(u.username)+' · '+u.coins+' ◈</span><button data-wallet="'+u.id+'">ปรับเหรียญ</button><button data-user="'+u.id+'">'+(u.disabled?'เปิดบัญชี':'ระงับ')+'</button></div>').join('');
+ area.querySelectorAll('[data-wallet]').forEach(b=>b.onclick=guard(async()=>{let n=prompt('จำนวนเหรียญ (ติดลบเพื่อหัก)');if(n!==null)await act({action:'wallet',id:b.dataset.wallet,amount:Number(n)})}));
+ area.querySelectorAll('[data-user]').forEach(b=>b.onclick=guard(()=>act({action:'user',id:b.dataset.user,disabled:!a.users.find(u=>u.id==b.dataset.user).disabled})));
+ }else if(k==='species'){
+ area.innerHTML='<form id="speciesForm"><label class="field">ชื่อ<input name="name" required maxlength="40"></label><label class="field">ราคา<input name="price" type="number" min="1" required></label><label class="field">สี<input name="color" type="color" value="#f48b56"></label><label class="check"><input name="active" type="checkbox" checked> เปิดขาย</label><button class="primary">บันทึกสัตว์น้ำ</button></form>'+a.species.map(s=>'<div class="row">'+esc(s.name)+' · '+s.price+' <button data-edit="'+s.id+'">แก้ไข</button><button data-delete="'+s.id+'">เลิกขาย</button></div>').join('');
+ let f=$('#speciesForm'),id;f.onsubmit=guard(async e=>{e.preventDefault();let d=new FormData(f);await act({action:'species',id,name:d.get('name'),price:Number(d.get('price')),color:d.get('color'),active:d.has('active')})});
+ area.querySelectorAll('[data-delete]').forEach(b=>b.onclick=guard(()=>act({action:'speciesDelete',id:b.dataset.delete})));
+ area.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{let s=a.species.find(s=>s.id==b.dataset.edit);id=s.id;f.elements.name.value=s.name;f.elements.price.value=s.price;f.elements.color.value=s.color;f.elements.active.checked=!!s.active;f.scrollIntoView()});
+ }else if(k==='ledger')area.innerHTML=a.ledger.map(l=>'<div class="row">'+esc(l.detail)+' · '+l.amount+' ◈ <small>'+date(l.created)+'</small></div>').join('');
+ else{area.innerHTML=a.releases.map(r=>'<div class="row"><div>#'+r.id+' '+esc(r.wish)+'<br><small>'+date(r.created)+'</small></div><button data-hide="'+r.id+'">'+(r.hidden?'แสดง':'ซ่อน')+'</button></div>').join('');
+ area.querySelectorAll('[data-hide]').forEach(b=>b.onclick=guard(()=>act({action:'wish',id:b.dataset.hide,hidden:!a.releases.find(r=>r.id==b.dataset.hide).hidden})));}
+ }
+ area.innerHTML='';content.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));tab('users');
+}
+$('#close').onclick=()=>modal.close();$('#account').onclick=profile;$('#release').onclick=wish;
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=guard(async()=>{if(b.dataset.panel==='shop')shop();if(b.dataset.panel==='bag')bag();if(b.dataset.panel==='history')await history()}));
+$('#river').onclick=e=>{let r=e.target.getBoundingClientRect(),fish=hitFish((e.clientX-r.left)*960/r.width,(e.clientY-r.top)*400/r.height);if(fish)open(fish.name,'<p>ผู้ปล่อย · '+esc(fish.owner)+'</p><p>'+esc(fish.wish||'เจ้าของซ่อนคำอธิษฐาน')+'</p><small>อยู่ในแม่น้ำถึง '+date(fish.expires)+'</small>')};
+await refresh().catch(e=>toast(e.message));
+const events=new EventSource('/api/events');events.onmessage=e=>updateRiver(JSON.parse(e.data));
+events.onerror=()=>{$('#liveCount').textContent='● กำลังเชื่อมต่อแม่น้ำอีกครั้ง'};
