@@ -32,5 +32,15 @@ test('account, purchase, release, privacy and wallet flow',async()=>{
   [,state]=await request('state');assert.equal(state.species[0].duration_minutes,15);
   assert.equal(state.river[0].expires-state.river[0].created,900000);
   assert.equal(state.river[1].expires-state.river[1].created,3600000);
+  let [,feed]=await request('river');assert.equal(feed.river.length,2);assert.equal(feed.user,undefined);
+  let [,quest]=await request('quest',{step:'status'});assert.equal(quest.completed,false);
+  assert.equal((await request('quest',{step:'complete',wish:'ขอให้สุขภาพดี'}))[0],200);
+  [,quest]=await request('quest',{step:'status'});assert.equal(quest.completed,true);
+  assert.equal((await request('quest',{step:'complete',wish:'ขอพรอีกครั้ง'}))[0],400);
+  assert.equal((await request('login',{username:'testadmin',password:'testpassword123'}))[0],200);
+  assert.equal((await request('quest',{step:'complete',wish:'ทดสอบหนึ่ง'}))[0],200);
+  assert.equal((await request('quest',{step:'complete',wish:'ทดสอบสอง'}))[0],200);
+  [,quest]=await request('quest',{step:'status'});assert.equal(quest.completed,false);
+  assert.equal((await fetch('http://127.0.0.1:'+port+'/river-time/00.webp')).status,200);
  }finally{child.kill();await new Promise(resolve=>child.once('exit',resolve));rmSync(dir,{recursive:true,force:true});}
 });

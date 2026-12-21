@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS species(id INTEGER PRIMARY KEY, name TEXT NOT NULL, p
 CREATE TABLE IF NOT EXISTS inventory(user_id INTEGER REFERENCES users(id), species_id INTEGER REFERENCES species(id), qty INTEGER NOT NULL, PRIMARY KEY(user_id,species_id));
 CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), amount INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS releases(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), species_id INTEGER REFERENCES species(id), wish TEXT NOT NULL, show_wish INTEGER NOT NULL, show_name INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS daily_quests(user_id INTEGER REFERENCES users(id), day TEXT NOT NULL, wish TEXT NOT NULL, PRIMARY KEY(user_id,day));
 `);
 if(!db.prepare('PRAGMA table_info(species)').all().some(c=>c.name==='duration_minutes')){
  db.exec('ALTER TABLE species ADD COLUMN duration_minutes INTEGER NOT NULL DEFAULT 60 CHECK(duration_minutes BETWEEN 1 AND 10080)');
@@ -50,6 +51,7 @@ const server=createServer(async(req,res)=>{
  if(path.startsWith('/api/')){
  if(req.method==='POST' && req.headers.origin && new URL(req.headers.origin).host!==req.headers.host)fail('Origin rejected',403);
  const u=userOf(req);
+ if(path==='/api/river' && req.method==='GET')return json({river:river()});
  if(path==='/api/state' && req.method==='GET')return json({user:safe(u),species:db.prepare('SELECT * FROM species WHERE active=1 OR id IN (SELECT species_id FROM inventory WHERE user_id=? AND qty>0)').all(u?.id??null),inventory:u?db.prepare('SELECT species_id,qty FROM inventory WHERE user_id=? AND qty>0').all(u.id):[],river:river()});
  const b=req.method==='POST'?await body(req):{};
  if((path==='/api/register'||path==='/api/login') && req.method==='POST'){
@@ -62,6 +64,18 @@ const server=createServer(async(req,res)=>{
  }
  if(path==='/api/logout'&&req.method==='POST'){const token=(req.headers.cookie||'').split('; ').find(x=>x.startsWith('river_session='))?.slice(14);db.prepare('DELETE FROM sessions WHERE token=?').run(token||'');res.setHeader('Set-Cookie','river_session=; Path=/; Max-Age=0');return json({ok:true});}
  if(!u)fail('กรุณาเข้าสู่ระบบ',401);
+ if(path==='/api/quest'&&req.method==='POST'){
+  const day=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+  const resetAt=new Date(Date.parse(day+'T00:00:00+07:00')+86400000).toISOString();
+  if(b.step==='status')return json({completed:!u.admin&&!!db.prepare('SELECT 1 FROM daily_quests WHERE user_id=? AND day=?').get(u.id,day),reset_at:resetAt});
+  if(b.step!=='complete')fail('คำสั่งไม่ถูกต้อง');
+  const wish=String(b.wish||'').trim();if(!wish||wish.length>280)fail('กรุณาเขียนคำอธิษฐาน 1–280 ตัวอักษร');
+  transaction(()=>{
+   if(!u.admin&&!db.prepare('INSERT OR IGNORE INTO daily_quests VALUES(?,?,?)').run(u.id,day,wish).changes)fail('รับรางวัลวันนี้แล้ว');
+   db.prepare('UPDATE users SET coins=coins+100 WHERE id=?').run(u.id);
+   ledger(u.id,100,'grant','เควสไหว้พระรายวัน');
+  });return json({ok:true});
+ }
  if(path==='/api/history'&&req.method==='GET')return json({ledger:db.prepare('SELECT * FROM ledger WHERE user_id=? ORDER BY id DESC LIMIT 200').all(u.id),releases:db.prepare('SELECT r.*,s.name FROM releases r JOIN species s ON s.id=r.species_id WHERE user_id=? ORDER BY r.id DESC LIMIT 200').all(u.id)});
  if(path==='/api/profile'&&req.method==='POST'){
   const name=String(b.username||u.username).trim();
@@ -98,8 +112,8 @@ const server=createServer(async(req,res)=>{
  return json({error:'Not found'},404);
  }
  const file=path==='/'?'index.html':path.slice(1);
- if(!/^[a-zA-Z0-9_.-]+$/.test(file))return json({error:'Not found'},404);
- const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
+ if(!/^(?:[a-zA-Z0-9_.-]+|river-time\/\d{2}\.webp)$/.test(file))return json({error:'Not found'},404);
+ const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.gif':'image/gif','.png':'image/png'};
  let content;try{content=readFileSync(resolve(root,'public',file));}catch{return json({error:'Not found'},404);}
  res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','X-Content-Type-Options':'nosniff'});res.end(content);
  }catch(e){json({error:e.status?e.message:'เกิดข้อผิดพลาด'},e.status||500);if(!e.status)console.error(e);}

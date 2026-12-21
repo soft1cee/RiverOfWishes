@@ -181,12 +181,12 @@ function draw(now){
  }
  rows.forEach(r=>{
   if(r.expires<=Date.now())return;
-  let a=t*(.20+(r.id%4)*.025)+r.id*2.399;
+  let a=(Date.now()/1000)*( .20+(r.id%4)*.025)+r.id*2.399;
   let x=W*.5+Math.sin(a)*W*.37;
   let y=waterTop+(waterBottom-waterTop)*(.12+((r.id*31)%100)/125)+Math.sin(a*1.7+r.id)*Math.min(7,(waterBottom-waterTop)*.06);
   let dir=Math.cos(a)>=0?1:-1;
   let depth=.75+(y-waterTop)/Math.max(90,waterBottom-waterTop)*.5;
-  let scale=depth*(riverSizes.get(r.name)||1);
+  let scale=.62*depth*(riverSizes.get(r.name)||1);
   ellipse('#177d91',x,y+4,11*scale,2);
   fish(x,y,r,t+r.id,dir,scale);hits.push({x,y,scale,r});
  });
@@ -206,6 +206,6 @@ function draw(now){
 }
 export function hitFish(x,y){
  let r=canvas.getBoundingClientRect(),px=(x-r.left)*W/r.width,py=(y-r.top)*H/r.height;
- return hits.find(h=>Math.abs(h.x-px)<29*h.scale&&Math.abs(h.y-py)<15*h.scale)?.r||null;
+ return hits.find(h=>Math.abs(h.x-px)<33*h.scale&&Math.abs(h.y-py)<15*h.scale)?.r||null;
 }
 requestAnimationFrame(draw);

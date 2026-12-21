@@ -4,21 +4,29 @@ if(scene){
  const layer=document.createElement('div');
  layer.className='river-time';
  layer.setAttribute('aria-hidden','true');
- const base=new Image(),next=new Image();
+ let base=new Image(),next=new Image();
  layer.append(base,next);scene.prepend(layer);
  const count=10,interval=180000/count;
  const url=i=>'/river-time/'+String(i%count).padStart(2,'0')+'.webp';
- let index=-1,loaded=false,last=0;
+ let index=-1,loaded=false,last=0,version=0;
  function tick(now){
   requestAnimationFrame(tick);
   if(document.hidden||now-last<33)return;
   last=now;
   const phase=(Date.now()%180000)/interval,i=Math.floor(phase),f=phase-i;
   if(i!==index){
-   index=i;loaded=false;next.style.opacity=0;
+   const previous=index;index=i;loaded=false;version++;
+   if(previous>=0&&i===(previous+1)%count&&next.complete&&next.naturalWidth){
+    [base,next]=[next,base];
+    layer.replaceChildren(base,next);
+    base.style.opacity=1;next.style.opacity=0;
+   }else{next.style.opacity=0}
    const target=url(i),following=url(i+1);
-   base.onload=()=>{if(base.src.endsWith(target)){loaded=true;layer.classList.add('ready')}};
-   base.src=target;next.src=following;
+   const current=version;
+   base.onload=()=>{if(current===version){loaded=true;layer.classList.add('ready')}};
+   if(base.src.endsWith(target)){loaded=base.complete&&!!base.naturalWidth}
+   else base.src=target;
+   next.src=following;
   }
   if(loaded&&next.complete&&next.naturalWidth){
    const blend=f*f*(3-2*f);

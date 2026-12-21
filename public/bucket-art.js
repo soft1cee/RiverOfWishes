@@ -34,7 +34,7 @@ poly('#754838',[[103,48],[110,44],[118,48],[123,60],[116,70],[106,68],[101,57]])
 poly('#d68e59',[[104,48],[111,46],[117,50],[121,59],[115,66],[107,64],[104,56]]);
 rect('#f2b879',106,49,8,3);rect('#aa6845',110,56,8,2);
 export function bucketPosition(w,h,bottom=h-33){
- let width=Math.min(112,Math.max(62,w*.24)),height=width*100/140;
+ let width=Math.min(66,Math.max(42,w*.15)),height=width*100/140;
  return {x:w/2-width/2,y:bottom-height,width,height};
 }
 export function drawBucket(ctx,w,h,t,progress,held,bottom=h-33){

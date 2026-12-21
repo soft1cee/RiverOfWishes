@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 const dialog=$('#questScene'),form=$('#questPrayer'),button=$('#dailyQuest'),hint=$('#questHint');
-let img=$('#questImage'),timer,transition=0,lastCheck=0;
+let img=$('#questImage'),timer,transition=0,lastCheck=0,account=null,resetTimer,checkVersion=0;
 async function request(step,wish){
  const r=await fetch('/api/quest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step,wish})});
  const j=await r.json();if(!r.ok)throw Error(j.error||'เกิดข้อผิดพลาด');return j;
@@ -28,10 +28,21 @@ function statusHint(completed){
  else button.removeAttribute('aria-describedby');
 }
 async function checkHint(){
- if(Date.now()-lastCheck<30000)return;
+ if(!account||account.admin||Date.now()-lastCheck<30000)return;
  lastCheck=Date.now();
- try{const q=await request('status');statusHint(!!q.completed)}catch{statusHint(false)}
+ const version=checkVersion;
+ try{
+  const q=await request('status');if(version!==checkVersion)return;
+  statusHint(!!q.completed);clearTimeout(resetTimer);
+  if(q.completed&&q.reset_at)resetTimer=setTimeout(()=>{lastCheck=0;statusHint(false);checkHint()},Math.min(2147483647,Math.max(1000,Date.parse(q.reset_at)-Date.now()+500)));
+ }catch{if(version===checkVersion){lastCheck=0;statusHint(false)}}
 }
+window.addEventListener('river:account',e=>{
+ const changed=account?.id!==e.detail?.id||account?.admin!==e.detail?.admin;
+ account=e.detail;
+ if(changed){checkVersion++;lastCheck=0;clearTimeout(resetTimer);statusHint(false);checkHint()}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastCheck=0;checkHint()}});
 button.addEventListener('pointerenter',checkHint);
 button.addEventListener('focus',checkHint);
 button.onclick=async()=>{
