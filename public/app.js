@@ -1,4 +1,4 @@
-import {setRiver,setHeld,animateRelease,hitFish} from './scene.js';
+import {setRiver,setHeld,animateRelease,hitFish} from './scene.js?v=20261221';
 import {paintFishPreview} from './fish-art.js';
 const $=s=>document.querySelector(s), modal=$('#modal'), content=$('#content');
 let state={species:[],inventory:[],river:[],user:null},panel='',cart={},timer,wishDraft=null;

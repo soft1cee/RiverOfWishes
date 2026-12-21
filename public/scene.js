@@ -1,5 +1,5 @@
 import {drawFish} from './fish-art.js';
-import {drawBucket,bucketPosition} from './bucket-art.js';
+import {drawBucket,bucketPosition} from './bucket-art.js?v=20261221';
 const canvas=document.querySelector('#river'), ctx=canvas.getContext('2d',{alpha:true});
 const world=document.createElement('canvas'), g=world.getContext('2d',{alpha:false});
 const H=270;
