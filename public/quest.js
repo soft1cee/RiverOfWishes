@@ -15,7 +15,7 @@ $('#dailyQuest').onclick=async()=>{
   const state=await (await fetch('/api/state')).json();
   if(!state.user){$('#account').click();return}
   const q=await request('status');
-  if(q.completed){alert('รับรางวัลเควสวันนี้แล้ว กลับมาใหม่วันถัดไป');return}
+  if(q.completed){$('#questStatus').showModal();return}
   form.reset();form.hidden=true;$('#questSkip').hidden=false;
   $('#questStep').textContent='พายเรือข้ามแม่น้ำ';
   img.src='https://raw.githubusercontent.com/soft1cee/RiverOfWishes/main/public/quest-row.gif?play='+Date.now();dialog.showModal();
@@ -24,6 +24,7 @@ $('#dailyQuest').onclick=async()=>{
 };
 $('#questSkip').onclick=prayer;
 $('#questClose').onclick=()=>dialog.close();
+$('#questStatusClose').onclick=()=>$('#questStatus').close();
 dialog.addEventListener('close',()=>{clearTimeout(timer);img.removeAttribute('src')});
 form.onsubmit=async e=>{
  e.preventDefault();let b=form.querySelector('button');b.disabled=true;
