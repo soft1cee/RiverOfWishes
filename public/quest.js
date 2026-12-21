@@ -6,7 +6,7 @@ async function request(step,wish){
  const j=await r.json();if(!r.ok)throw Error(j.error||'เกิดข้อผิดพลาด');return j;
 }
 function prayer(){
- clearTimeout(timer);img.src='/quest-prayer.gif?play='+Date.now();
+ clearTimeout(timer);img.src='https://raw.githubusercontent.com/soft1cee/RiverOfWishes/main/public/quest-prayer.gif?play='+Date.now();
  $('#questStep').textContent='หน้าพระพุทธรูป';
  $('#questSkip').hidden=true;form.hidden=false;
 }
@@ -18,7 +18,7 @@ $('#dailyQuest').onclick=async()=>{
   if(q.completed){alert('รับรางวัลเควสวันนี้แล้ว กลับมาใหม่วันถัดไป');return}
   form.reset();form.hidden=true;$('#questSkip').hidden=false;
   $('#questStep').textContent='พายเรือข้ามแม่น้ำ';
-  img.src='/quest-row.gif?play='+Date.now();dialog.showModal();
+  img.src='https://raw.githubusercontent.com/soft1cee/RiverOfWishes/main/public/quest-row.gif?play='+Date.now();dialog.showModal();
   timer=setTimeout(prayer,10000);
  }catch(e){alert(e.message)}
 };
