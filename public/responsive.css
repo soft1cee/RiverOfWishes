@@ -209,6 +209,16 @@ body.dashboard { min-height: 100vh; min-height: 100dvh; }
 #questStatus h2,#questStatus p{margin:0}
 #questStatus #questReset{color:var(--muted);font-size:14px}
 #questStatusClose{justify-self:end;min-width:100px}
+.quest-control{position:relative;display:inline-flex}
+#questHint{position:absolute;top:calc(100% + 9px);right:0;width:max-content;max-width:min(260px,75vw);padding:9px 12px;background:#18384f;color:#fff0c5;border:1px solid #d5ad69;border-radius:7px;box-shadow:0 4px 14px #142d4960;font-size:12px;line-height:1.5;z-index:5;pointer-events:none;opacity:0;transition:opacity .2s ease}
+.quest-control:hover #questHint,.quest-control:focus-within #questHint{opacity:1}
+.river-time{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#176bb0 url('/river-time/00.webp') center/cover no-repeat}
+.river-time img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.river-time img:nth-child(2){opacity:0}
+body:has(#river) .scene{background-image:none}
+#questScene .quest-incoming{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease-in-out;pointer-events:none}
+#questScene .quest-incoming.shown{opacity:1}
+#questScene .quest-overlay,#questScene #questClose,#questScene #questPrayer{z-index:2}
 @media(max-width:680px){body:has(#river) header .account{gap:3px}#dailyQuest{font-size:11px;padding:5px}body:has(#river) header .brand{min-width:0}}
 .fish-grid .fish-card{transition:border-color .15s,background .15s}
 .fish-grid .fish-card:hover{border-color:#418672;background:#fff9e9}
