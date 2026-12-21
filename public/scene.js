@@ -1,5 +1,5 @@
-import {drawFish} from './fish-art.js';
-import {drawBucket,bucketPosition} from './bucket-art.js?v=20261221';
+import {drawFish} from './fish-art.js?v=20261222';
+import {drawBucket,bucketPosition} from './bucket-art.js?v=20261222';
 const canvas=document.querySelector('#river'), ctx=canvas.getContext('2d',{alpha:true});
 const world=document.createElement('canvas'), g=world.getContext('2d',{alpha:false});
 const H=270;
@@ -137,6 +137,7 @@ const riverSizes=new Map([
  ['ปลาไหล',.95],['ปลาดุก',.9],['เต่าน้ำ',.85],['ปลาคาร์ป',1],['ปลาทอง',.65],
  ['ซาลาแมนเดอร์',.7],['จระเข้',1.65],['ฉลาม',1.8],['โลมา',1.5],
  ['พญานาค',2],['แองเกอร์ฟิช',.85]
+ ,['ม้าน้ำ',.55],['ปลาดาว',.6],['กุ้ง',.5]
 ]);
 function oldFish(x,y,s,t,dir=1,scale=1){
  let kind=(s.species_id||s.id||5)-1,c=s.color||'#e8b34d',tail=Math.round(Math.sin(t*7)*2);

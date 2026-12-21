@@ -1,4 +1,4 @@
-import {paintFishPreview} from './fish-art.js';
+import {paintFishPreview} from './fish-art.js?v=20261222';
 const $=s=>document.querySelector(s);
 const titles={overview:'ภาพรวม',users:'ผู้ใช้',wallet:'กระเป๋าเหรียญ',species:'สัตว์น้ำและราคา',ledger:'ธุรกรรม',river:'ติดตามแม่น้ำ',wishes:'คำอธิษฐาน'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

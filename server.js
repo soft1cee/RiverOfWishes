@@ -25,6 +25,10 @@ if (!db.prepare('SELECT id FROM species LIMIT 1').get()) {
  const insert=db.prepare('INSERT INTO species(name,price,color) VALUES(?,?,?)');
  for(const s of [['ปลาไหล',20,'#d6a15d'],['ปลาดุก',30,'#829bb8'],['เต่าน้ำ',50,'#79b86a'],['ปลาคาร์ป',40,'#f48b56'],['ปลาทอง',35,'#f7bc48']]) insert.run(...s);
 }
+for(const s of [['ม้าน้ำ',60,'#e5ad3e'],['ปลาดาว',45,'#ef7835'],['กุ้ง',25,'#ee7436']]){
+ if(!db.prepare('SELECT id FROM species WHERE name=?').get(s[0]))
+  db.prepare('INSERT INTO species(name,price,color,duration_minutes) VALUES(?,?,?,60)').run(...s);
+}
 const hash=(p,s)=>scryptSync(p,s,64);
 function createUser(username,password,admin=0){
  const salt=randomBytes(16).toString('hex');

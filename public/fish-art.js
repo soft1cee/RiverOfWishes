@@ -1,3 +1,4 @@
+import {aquaticSprite} from './aquatic-art.js?v=20261222';
 // Hand-shaped pixel silhouettes with alternating scale highlights.
 const cache=new Map();
 const ink='#233248';
@@ -117,6 +118,25 @@ function make(s){
  let a={body,tail,noTail:custom||id===3||id===1,wave:custom||id===1};cache.set(key,a);return a;
 }
 export function drawFish(ctx,x,y,s,t,dir=1,scale=1){
+ const sprite=aquaticSprite(String(s.name||'').trim());
+ if(sprite){
+  const name=s.name.trim(),upright=name==='ม้าน้ำ',star=name==='ปลาดาว';
+  ctx.save();ctx.translate(Math.round(x),Math.round(y+Math.sin(t*3)*1.2));
+  ctx.scale(dir*scale*.67,scale*.67);
+  ctx.imageSmoothingEnabled=false;
+  if(upright||star){
+   ctx.rotate(Math.sin(t*2)*(star?.12:.055));
+   ctx.drawImage(sprite,-32,-22);
+  }else{
+   // Catfish is drawn facing left. Mirror it to match the other species.
+   if(name==='ปลาดุก')ctx.scale(-1,1);
+   for(let u=0;u<64;u+=4){
+    const bend=Math.round(Math.sin(t*6+u*.16)*2*(1-u/64));
+    ctx.drawImage(sprite,u,0,4,44,u-32,-22+bend,4,44);
+   }
+  }
+  ctx.restore();return;
+ }
  let a=make(s);
  ctx.save();ctx.translate(Math.round(x),Math.round(y+Math.sin(t*3)*1.2));
  ctx.rotate(Math.sin(t*3)*.035);

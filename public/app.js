@@ -1,5 +1,5 @@
-import {setRiver,setHeld,animateRelease,hitFish} from './scene.js?v=20261221';
-import {paintFishPreview} from './fish-art.js';
+import {setRiver,setHeld,animateRelease,hitFish} from './scene.js?v=20261222';
+import {paintFishPreview} from './fish-art.js?v=20261222';
 const $=s=>document.querySelector(s), modal=$('#modal'), content=$('#content');
 let state={species:[],inventory:[],river:[],user:null},panel='',cart={},timer,wishDraft=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
