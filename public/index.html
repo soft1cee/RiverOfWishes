@@ -6,7 +6,7 @@
  <meta name="theme-color" content="#122d40">
  <title>River of Wishes — สายน้ำแห่งคำอธิษฐาน</title>
  <link rel="stylesheet" href="/style.css?v=20261223">
- <link rel="stylesheet" href="/responsive.css?v=20261223">
+ <link rel="stylesheet" href="/responsive.css?v=20261224">
  <link rel="stylesheet" href="/game-ui.css?v=20261223">
 </head>
 <body class="game-shell">
@@ -56,13 +56,13 @@
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><div><span class="eyebrow">RIVER OF WISHES</span><h2 id="modalTitle"></h2></div><button id="close" aria-label="ปิด">×</button></div><div id="content"></div></dialog>
 <div id="toast" role="status"></div>
-<dialog id="questScene" aria-label="เควสไหว้พระรายวัน"><img id="questImage" alt="ฉากเควสไหว้พระ"><div class="quest-overlay"><span id="questStep"></span><button id="questSkip" class="secondary">ข้ามฉากพายเรือ</button></div><form id="questPrayer" hidden><h2>ไหว้พระขอพร</h2><label class="field">คำอธิษฐาน<textarea name="wish" required maxlength="280" placeholder="พิมพ์คำอธิษฐานของคุณ"></textarea></label><button class="primary">ตกลง · รับ 100 เหรียญ</button></form><button id="questClose" class="secondary" aria-label="ปิดเควส">×</button></dialog>
+<dialog id="questScene" aria-label="เควสไหว้พระรายวัน"><video id="questVideo" aria-label="ฉากพายเรือข้ามแม่น้ำ" muted playsinline preload="auto"></video><div class="quest-overlay"><span id="questStep"></span><button id="questSkip" class="secondary">ข้ามฉากพายเรือ</button></div><form id="questPrayer" hidden><h2>ไหว้พระขอพร</h2><label class="field">คำอธิษฐาน<textarea name="wish" required maxlength="280" placeholder="พิมพ์คำอธิษฐานของคุณ"></textarea></label><button class="primary">ตกลง · รับ 100 เหรียญ</button></form><button id="questClose" class="secondary" aria-label="ปิดเควส">×</button></dialog>
 <dialog id="questStatus"><div class="stack"><h2>ทำเควสวันนี้แล้ว</h2><p>คุณได้รับ 100 เหรียญของวันนี้แล้ว</p><p id="questReset">เควสจะเริ่มใหม่เวลา 00:00 น. ตามเวลาไทย</p><button id="questStatusClose" class="primary">ตกลง</button></div></dialog>
 <div id="fishTip" class="fish-tip" hidden></div>
 <aside id="floatingWish" class="floating-wish" hidden aria-live="off"></aside>
 <script type="module" src="/wishes.js?v=20261223"></script>
 <script type="module" src="/river-time.js?v=20261223"></script>
-<script type="module" src="/quest.js?v=20261223"></script>
+<script type="module" src="/quest.js?v=20261224"></script>
 <script type="module" src="/app.js?v=20261223"></script>
 </body>
 </html>

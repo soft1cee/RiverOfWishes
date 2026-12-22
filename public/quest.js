@@ -1,24 +1,26 @@
 const $=s=>document.querySelector(s);
 const dialog=$('#questScene'),form=$('#questPrayer'),button=$('#dailyQuest'),hint=$('#questHint');
-let img=$('#questImage'),timer,transition=0,lastCheck=0,account=null,resetTimer,checkVersion=0;
+let video=$('#questVideo'),timer,transition=0,lastCheck=0,account=null,resetTimer,checkVersion=0;
 async function request(step,wish){
  const r=await fetch('/api/quest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step,wish})});
  const j=await r.json();if(!r.ok)throw Error(j.error||'เกิดข้อผิดพลาด');return j;
 }
 function prayer(){
  clearTimeout(timer);
- const id=++transition, incoming=new Image();
- incoming.alt='ฉากหน้าพระพุทธรูป';incoming.className='quest-incoming';
- incoming.onload=()=>{
+ const id=++transition, incoming=document.createElement('video');
+ incoming.setAttribute('aria-label','ฉากหน้าพระพุทธรูปกลางแจ้ง');
+ incoming.className='quest-incoming';incoming.muted=true;incoming.loop=true;incoming.playsInline=true;incoming.preload='auto';
+ incoming.oncanplay=()=>{
   if(id!==transition||!dialog.open)return;
-  img.after(incoming);
+  video.after(incoming);
+  incoming.play().catch(()=>{});
   requestAnimationFrame(()=>requestAnimationFrame(()=>incoming.classList.add('shown')));
   setTimeout(()=>{
    if(id!==transition||!dialog.open){incoming.remove();return}
-   img.remove();incoming.id='questImage';incoming.className='';img=incoming;
+   video.pause();video.remove();incoming.id='questVideo';incoming.className='';video=incoming;
   },750);
  };
- incoming.src='https://raw.githubusercontent.com/soft1cee/RiverOfWishes/main/public/quest-prayer.gif?play='+Date.now();
+ incoming.src='/quest-prayer.mp4';incoming.load();
  $('#questStep').textContent='หน้าพระพุทธรูป';
  $('#questSkip').hidden=true;form.hidden=false;
 }
@@ -54,8 +56,10 @@ button.onclick=async()=>{
   if(q.completed){$('#questStatus').showModal();return}
   form.reset();form.hidden=true;$('#questSkip').hidden=false;
   $('#questStep').textContent='พายเรือข้ามแม่น้ำ';
-  img.src='https://raw.githubusercontent.com/soft1cee/RiverOfWishes/main/public/quest-row.gif?play='+Date.now();dialog.showModal();
-  timer=setTimeout(prayer,10000);
+  video.src='/quest-row.mp4';video.loop=false;video.load();dialog.showModal();
+  video.play().catch(()=>{});
+  video.onended=prayer;
+  timer=setTimeout(()=>{if(!video.ended)prayer()},12000);
  }catch(e){alert(e.message)}
 };
 $('#questSkip').onclick=prayer;
@@ -63,8 +67,8 @@ $('#questClose').onclick=()=>dialog.close();
 $('#questStatusClose').onclick=()=>$('#questStatus').close();
 dialog.addEventListener('close',()=>{
  clearTimeout(timer);transition++;
- dialog.querySelectorAll('.quest-incoming').forEach(el=>el.remove());
- img.removeAttribute('src');
+ dialog.querySelectorAll('.quest-incoming').forEach(el=>{el.pause();el.remove()});
+ video.pause();video.removeAttribute('src');video.load();video.onended=null;
 });
 form.onsubmit=async e=>{
  e.preventDefault();let b=form.querySelector('button');b.disabled=true;

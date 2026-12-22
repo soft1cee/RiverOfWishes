@@ -199,7 +199,7 @@ body.dashboard { min-height: 100vh; min-height: 100dvh; }
 .fish-select span{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [hidden]{display:none!important}
 #questScene{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;border-radius:0;background:#153c50;overflow:hidden;box-shadow:none}
-#questImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+#questVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;background:#153c50}
 .quest-overlay{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:60px;display:flex;justify-content:space-between;align-items:center;color:#fff2cc;gap:8px}
 .quest-overlay span{background:#173c4cdd;padding:8px 12px;border-radius:6px}
 #questClose{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;min-width:42px;min-height:42px}
@@ -220,7 +220,7 @@ body:has(#river) .scene .scene-title,
 body:has(#river) .scene .live-count,
 body:has(#river) .scene .scene-hint{z-index:2}
 body:has(#river) .scene{background-image:none}
-#questScene .quest-incoming{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease-in-out;pointer-events:none}
+#questScene .quest-incoming{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity .7s ease-in-out;pointer-events:none}
 #questScene .quest-incoming.shown{opacity:1}
 #questScene .quest-overlay,#questScene #questClose,#questScene #questPrayer{z-index:2}
 @media(max-width:680px){body:has(#river) header .account{gap:3px}#dailyQuest{font-size:11px;padding:5px}body:has(#river) header .brand{min-width:0}}
