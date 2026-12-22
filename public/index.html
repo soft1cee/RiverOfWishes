@@ -1,15 +1,68 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>River of Wishes — สายน้ำแห่งคำอธิษฐาน</title><link rel="stylesheet" href="/style.css?v=20261222"><link rel="stylesheet" href="/responsive.css?v=20261222"></head>
-<body>
-<header><a class="brand" href="/" aria-label="River of Wishes"><span class="logo">≈</span><span>River of Wishes<small>สายน้ำแห่งคำอธิษฐาน</small></span></a><nav><button data-panel="shop">ร้านสัตว์น้ำ</button><button data-panel="bag">กระเป๋า</button><button data-panel="history">ประวัติ</button></nav><div class="account"><span class="quest-control"><button id="dailyQuest" class="outline">เควสรายวัน</button><span id="questHint" role="tooltip" hidden>ทำเควสวันนี้แล้ว · เริ่มใหม่ 00:00 น. เวลาไทย</span></span><span id="coins" class="coin">◈ <b>—</b></span><button id="account" class="outline">เข้าสู่ระบบ</button></div></header>
-<main><section class="scene" aria-label="แม่น้ำจำลอง"><canvas id="river"></canvas><div class="scene-title"><div class="eyebrow"><i></i> LIVE RIVER</div><h1>สายน้ำแห่งคำอธิษฐาน</h1><p>ปล่อยสัตว์น้ำ ส่งต่อความปรารถนาดีไปกับสายน้ำ</p></div><div class="live-count" id="liveCount">● แม่น้ำส่วนกลาง</div><div class="scene-hint">คลิกสัตว์น้ำในแม่น้ำเพื่ออ่านคำอธิษฐาน</div></section>
-<section class="dock"><div class="dock-info"><span class="eyebrow">RIVER RITUAL</span><h2>ร่วมปล่อยสัตว์น้ำ</h2><p>เลือกสัตว์น้ำและเขียนคำอธิษฐานของคุณ</p></div><div class="ritual"><label for="selected">สัตว์น้ำในกระเป๋า</label><select id="selected" hidden><option value="">ยังไม่มีสัตว์น้ำ</option></select><button id="chooseFish" class="fish-select"><canvas id="selectedArt" width="128" height="72" class="fish-preview"></canvas><span id="selectedName">เลือกสัตว์น้ำ</span> ▾</button></div><button id="release" class="primary">✦ &nbsp; เขียนคำอธิษฐานและปล่อย</button></section></main>
-<dialog id="modal"><div class="modal-head"><div><span class="eyebrow">RIVER OF WISHES</span><h2 id="modalTitle"></h2></div><button id="close" aria-label="ปิด">×</button></div><div id="content"></div></dialog><div id="toast" role="status"></div>
+<html lang="th">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#122d40">
+ <title>River of Wishes — สายน้ำแห่งคำอธิษฐาน</title>
+ <link rel="stylesheet" href="/style.css?v=20261223">
+ <link rel="stylesheet" href="/responsive.css?v=20261223">
+ <link rel="stylesheet" href="/game-ui.css?v=20261223">
+</head>
+<body class="game-shell">
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-river" viewBox="0 0 32 32"><path d="M16 2 30 16 16 30 2 16Z"/><path d="M7 15c5-5 9 5 18 0M8 20c5-5 9 5 16 0M14 8l3-3 4 4"/></symbol>
+ <symbol id="i-shop" viewBox="0 0 32 32"><path d="M4 13h24l-3-8H7zM6 13v14h20V13M11 27v-9h10v9M4 13c0 5 6 5 6 0 0 5 6 5 6 0 0 5 6 5 6 0 0 5 6 5 6 0"/></symbol>
+ <symbol id="i-bag" viewBox="0 0 32 32"><path d="M6 11h20l2 16H4zM11 12V9a5 5 0 0 1 10 0v3"/></symbol>
+ <symbol id="i-journal" viewBox="0 0 32 32"><path d="M7 5h19v23H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM8 5v19M12 11h10M12 16h8M4 24h22"/></symbol>
+ <symbol id="i-quest" viewBox="0 0 32 32"><path d="m16 3 3 9 10 4-10 3-3 10-4-10-9-3 9-4z"/></symbol>
+ <symbol id="i-coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="m16 8 7 8-7 8-7-8z"/></symbol>
+ <symbol id="i-user" viewBox="0 0 32 32"><circle cx="16" cy="10" r="5"/><path d="M5 28c0-7 5-11 11-11s11 4 11 11"/></symbol>
+ <symbol id="i-fish" viewBox="0 0 32 32"><path d="M5 16 2 8l9 5c6-8 15-7 19 3-4 10-13 11-19 3l-9 5z"/><circle cx="24" cy="14" r="1"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M16 8v9l6 3"/></symbol>
+ <symbol id="i-release" viewBox="0 0 32 32"><path d="M4 23c4-4 8 4 12 0s8 4 12 0M8 15l8-9 8 9M16 6v14"/></symbol>
+</svg>
+<header class="game-hud">
+ <a class="game-brand" href="/" aria-label="River of Wishes">
+  <svg class="brand-mark"><use href="#i-river"/></svg>
+  <span><strong role="heading" aria-level="1">River of Wishes</strong><small>สายน้ำแห่งคำอธิษฐาน</small></span>
+ </a>
+ <nav class="game-nav" aria-label="เมนูแม่น้ำ">
+  <button data-panel="shop"><svg class="ui-icon"><use href="#i-shop"/></svg><span>ร้านสัตว์น้ำ</span></button>
+  <button data-panel="bag"><svg class="ui-icon"><use href="#i-bag"/></svg><span>กระเป๋า</span></button>
+  <button data-panel="history"><svg class="ui-icon"><use href="#i-journal"/></svg><span>ประวัติ</span></button>
+ </nav>
+ <div class="account hud-account">
+  <span class="quest-control"><button id="dailyQuest" class="hud-button" aria-label="เควสรายวัน"><svg class="ui-icon"><use href="#i-quest"/></svg><span>เควสรายวัน</span></button><span id="questHint" role="tooltip" hidden>ทำเควสวันนี้แล้ว · เริ่มใหม่ 00:00 น. เวลาไทย</span></span>
+  <span id="coins" class="hud-coins" aria-label="เหรียญ"><svg class="ui-icon"><use href="#i-coin"/></svg><b>—</b></span>
+  <button id="account" class="hud-button"><svg class="ui-icon"><use href="#i-user"/></svg><span>เข้าสู่ระบบ</span></button>
+ </div>
+</header>
+<main>
+ <section class="scene" aria-label="แม่น้ำจำลอง">
+  <canvas id="river" aria-label="แม่น้ำส่วนกลาง"></canvas>
+  <div class="scene-title">
+   <span class="location-label">ท่าน้ำอยุธยา</span>
+   <span class="world-clock"><svg class="ui-icon"><use href="#i-clock"/></svg><b id="worldTime">06:00</b><span id="worldPhase">ยามเช้า</span></span>
+  </div>
+  <div class="live-count" id="liveCount">● แม่น้ำส่วนกลาง</div>
+  <div class="scene-hint"><svg class="ui-icon"><use href="#i-fish"/></svg><span>เลือกสัตว์น้ำในแม่น้ำเพื่ออ่านคำอธิษฐาน</span></div>
+ </section>
+ <section class="dock" aria-label="ปล่อยสัตว์น้ำ">
+  <div class="dock-info"><span class="dock-emblem"><svg class="ui-icon"><use href="#i-release"/></svg></span><div><span class="dock-kicker">RIVER RITUAL</span><h2>พิธีปล่อยสัตว์น้ำ</h2></div></div>
+  <div class="ritual"><label for="selected">สัตว์น้ำที่เลือก</label><select id="selected" hidden><option value="">ยังไม่มีสัตว์น้ำ</option></select><button id="chooseFish" class="fish-select"><canvas id="selectedArt" width="128" height="72" class="fish-preview"></canvas><span id="selectedName">เลือกสัตว์น้ำ</span><span aria-hidden="true">▾</span></button></div>
+  <button id="release" class="primary"><svg class="ui-icon"><use href="#i-quest"/></svg><span>เขียนคำอธิษฐานและปล่อย</span></button>
+ </section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><div><span class="eyebrow">RIVER OF WISHES</span><h2 id="modalTitle"></h2></div><button id="close" aria-label="ปิด">×</button></div><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
 <dialog id="questScene" aria-label="เควสไหว้พระรายวัน"><img id="questImage" alt="ฉากเควสไหว้พระ"><div class="quest-overlay"><span id="questStep"></span><button id="questSkip" class="secondary">ข้ามฉากพายเรือ</button></div><form id="questPrayer" hidden><h2>ไหว้พระขอพร</h2><label class="field">คำอธิษฐาน<textarea name="wish" required maxlength="280" placeholder="พิมพ์คำอธิษฐานของคุณ"></textarea></label><button class="primary">ตกลง · รับ 100 เหรียญ</button></form><button id="questClose" class="secondary" aria-label="ปิดเควส">×</button></dialog>
 <dialog id="questStatus"><div class="stack"><h2>ทำเควสวันนี้แล้ว</h2><p>คุณได้รับ 100 เหรียญของวันนี้แล้ว</p><p id="questReset">เควสจะเริ่มใหม่เวลา 00:00 น. ตามเวลาไทย</p><button id="questStatusClose" class="primary">ตกลง</button></div></dialog>
 <div id="fishTip" class="fish-tip" hidden></div>
 <aside id="floatingWish" class="floating-wish" hidden aria-live="off"></aside>
-<script type="module" src="/wishes.js?v=20261222"></script>
-<script type="module" src="/river-time.js?v=20261222"></script>
-<script type="module" src="/quest.js?v=20261222"></script>
-<script type="module" src="/app.js?v=20261222"></script></body></html>
+<script type="module" src="/wishes.js?v=20261223"></script>
+<script type="module" src="/river-time.js?v=20261223"></script>
+<script type="module" src="/quest.js?v=20261223"></script>
+<script type="module" src="/app.js?v=20261223"></script>
+</body>
+</html>

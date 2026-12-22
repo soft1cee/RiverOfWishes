@@ -1,4 +1,4 @@
-import {aquaticSprite} from './aquatic-art.js?v=20261222';
+import {aquaticSprite} from './aquatic-art.js?v=20261223';
 // Hand-shaped pixel silhouettes with alternating scale highlights.
 const cache=new Map();
 const ink='#233248';

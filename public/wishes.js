@@ -1,4 +1,4 @@
-import {hitFish,publicWishes} from './scene.js?v=20261222';
+import {hitFish,publicWishes} from './scene.js?v=20261223';
 const canvas=document.querySelector('#river'),tip=document.querySelector('#fishTip'),floating=document.querySelector('#floatingWish');
 let pointer=null,shown=null,previous=null,hideTimer;
 function label(el,fish){

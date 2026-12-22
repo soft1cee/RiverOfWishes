@@ -1,4 +1,4 @@
-import {drawFish} from './fish-art.js?v=20261222';
+import {drawFish} from './fish-art.js?v=20261223';
 const art=document.createElement('canvas');art.width=140;art.height=100;
 const g=art.getContext('2d');
 function poly(c,p){g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}

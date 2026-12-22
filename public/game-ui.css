@@ -1,0 +1,196 @@
+:root{
+ --game-night:#102638;--game-panel:#18394b;--game-panel-hi:#24536a;
+ --game-gold:#efc47a;--game-light:#fff1cf;--game-muted:#b5d1d2;
+ --game-teal:#53c4ac;--game-line:#a57d49;
+}
+.icon-library{position:absolute;width:0;height:0;overflow:hidden}
+.ui-icon,.brand-mark{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ui-icon{width:22px;height:22px}
+body.game-shell{background:var(--game-night);overflow:hidden}
+body.game-shell:has(#river) .game-hud{
+ position:absolute;z-index:4;top:calc(18px + env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px));right:max(22px,env(safe-area-inset-right,0px));
+ display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+ height:auto;min-height:0;padding:0;background:none;border:0;box-shadow:none;
+}
+.game-brand,.hud-account .hud-button,.hud-coins,.game-nav,.world-clock,.location-label{
+ background:linear-gradient(155deg,#244b60f5,#102a3df5);border:1px solid #b79158;
+ color:var(--game-light);box-shadow:0 3px 0 #0d2639aa,0 6px 16px #10263838;
+}
+.game-brand{display:flex;align-items:center;gap:10px;padding:7px 15px 7px 8px;border-radius:12px;text-decoration:none;line-height:1.1}
+.brand-mark{width:43px;height:43px;padding:4px;color:var(--game-gold);background:#13354a;border:1px solid #a57d49;border-radius:8px}
+.game-brand strong{font:700 clamp(18px,2vw,27px) Georgia,serif;letter-spacing:.01em}
+.game-brand small{display:block;color:var(--game-muted);font-size:11px;margin-top:4px}
+body.game-shell:has(#river) .game-nav{
+ position:absolute;left:0;top:clamp(125px,32vh,360px);width:146px;
+ display:grid;gap:5px;padding:6px;border-radius:13px;
+}
+body.game-shell:has(#river) .game-nav button{
+ display:flex;align-items:center;gap:8px;min-height:43px;padding:7px 9px;
+ color:var(--game-light);background:transparent;border:1px solid transparent;
+ border-radius:8px;text-align:left;font-size:13px;text-shadow:none;white-space:nowrap;
+}
+.game-nav .ui-icon{color:var(--game-gold)}
+body.game-shell:has(#river) .game-nav button:hover,
+body.game-shell:has(#river) .game-nav button[aria-pressed=true]{background:#32667a;border-color:#b79158}
+body.game-shell:has(#river) .hud-account{display:flex;align-items:center;gap:8px}
+body.game-shell:has(#river) .hud-button,.hud-coins{
+ display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border-radius:10px;
+ font-weight:bold;font-size:14px;white-space:nowrap;
+}
+.hud-button .ui-icon,.hud-coins .ui-icon{color:var(--game-gold)}
+.hud-coins{color:var(--game-gold);font-variant-numeric:tabular-nums}
+body.game-shell:has(#river) .scene-title{
+ position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:7px;width:auto;pointer-events:none;text-shadow:none;
+}
+.location-label,.world-clock{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:9px;font-size:12px;white-space:nowrap}
+.world-clock .ui-icon{width:17px;height:17px;color:var(--game-gold)}
+.world-clock b{font-variant-numeric:tabular-nums;color:var(--game-gold)}
+.world-clock span{color:var(--game-muted)}
+.sky-plane{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.celestial{position:absolute;width:4%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.celestial svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 5px #ffd98b55)}
+body.game-shell:has(#river) .live-count{
+ top:calc(77px + env(safe-area-inset-top,0px));right:max(22px,env(safe-area-inset-right,0px));bottom:auto;left:auto;
+ background:#123449ed;color:var(--game-light);border:1px solid #b79158;border-radius:18px;padding:6px 11px;font-size:12px;
+}
+body.game-shell:has(#river) .scene-hint{
+ display:flex;align-items:center;gap:6px;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:22px;
+ color:var(--game-light);background:#123449dd;border:1px solid #a57d49;border-radius:9px;padding:7px 10px;font-size:11px;
+}
+.scene-hint .ui-icon{width:18px;height:18px;color:var(--game-gold)}
+body.game-shell:has(#river) .dock{
+ position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);
+ display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);padding:12px 16px;
+ border:1px solid #d6ad6f;border-radius:16px;
+ background:linear-gradient(160deg,#28536aF5,#102b40fa);color:var(--game-light);
+ box-shadow:0 4px 0 #102538,0 10px 30px #10263855,inset 0 1px #ffffff25;
+}
+.dock-info{display:flex;align-items:center;gap:9px;padding-right:13px;border-right:1px solid #a57d4980}
+.dock-emblem{display:grid;place-items:center;width:39px;height:39px;color:var(--game-gold);border:1px solid #b79158;border-radius:10px;background:#14354a}
+.dock-kicker{font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--game-gold)}
+body.game-shell:has(#river) .dock h2{font-size:16px;margin:2px 0 0;white-space:nowrap}
+body.game-shell:has(#river) .ritual{gap:4px}
+body.game-shell:has(#river) .ritual label{font-size:11px;color:var(--game-muted)}
+body.game-shell:has(#river) .fish-select{
+ min-height:43px;background:#102c40;color:var(--game-light);border:1px solid #9f8154;border-radius:9px;padding:4px 8px;gap:7px;
+}
+.game-shell .fish-select .fish-preview{width:45px;height:29px}
+body.game-shell:has(#river) #release{
+ display:flex;align-items:center;gap:7px;min-height:44px;padding:10px 14px;color:#172d38;
+ background:linear-gradient(#ffe09a,#e6aa55);border:1px solid #ffe3a4;border-radius:9px;
+ box-shadow:0 3px 0 #95602e,inset 0 1px #fff3c5;font-size:14px;
+}
+body.game-shell:has(#river) #modal,body.game-shell:has(#river) #questStatus{
+ color:var(--game-light);background:linear-gradient(145deg,#24495d,#132e41);
+ border:1px solid #c29a5e;border-radius:16px;box-shadow:0 5px 0 #102638,0 18px 60px #08182699;
+}
+body.game-shell #modal{width:min(680px,calc(100vw - 28px));padding:20px}
+body.game-shell .modal-head{border-bottom:1px solid #9f815477;margin-bottom:16px;padding-bottom:12px}
+body.game-shell .modal-head .eyebrow{color:var(--game-gold)}
+body.game-shell #modal h2,body.game-shell #questStatus h2{color:var(--game-light)}
+body.game-shell #modal .muted,body.game-shell #modal small,body.game-shell #questReset{color:var(--game-muted)}
+body.game-shell #modal .fish-card{background:#163449;border:1px solid #537587;border-radius:11px;padding:10px;gap:7px}
+body.game-shell #modal .fish-card strong{color:var(--game-light)}
+body.game-shell #modal .fish-card:hover{background:#20465a;border-color:var(--game-gold)}
+body.game-shell #modal .fish-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+body.game-shell #modal .fish-preview{border:1px solid #639697;border-radius:8px}
+body.game-shell #modal .secondary,body.game-shell #modal #close,body.game-shell #modal .row button{
+ background:#28536a;color:var(--game-light);border:1px solid #638897;border-radius:7px;
+}
+body.game-shell #modal input,body.game-shell #modal select,body.game-shell #modal textarea{
+ background:#102b3d;color:var(--game-light);border:1px solid #668797;border-radius:7px;
+}
+body.game-shell #modal .row{border-color:#537587}
+body.game-shell #modal .primary,body.game-shell #questStatus .primary{
+ background:linear-gradient(#ffe09a,#e6aa55);color:#172d38;border:1px solid #ffe3a4;border-radius:8px;box-shadow:0 3px 0 #95602e;
+}
+body.game-shell .fish-tip,body.game-shell .floating-wish{background:#17394bf5;color:var(--game-light);border-color:var(--game-gold)}
+body.game-shell .fish-tip strong,body.game-shell .floating-wish strong{color:var(--game-gold)}
+@media(max-width:1050px){
+ body.game-shell:has(#river) .scene-title{top:calc(78px + env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px));transform:none}
+ body.game-shell:has(#river) .scene-hint{display:none}
+}
+@media(max-width:760px){
+ body.game-shell:has(#river) .game-hud{top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;gap:5px}
+ .game-brand{padding:5px;gap:5px;border-radius:9px}
+ .brand-mark{width:33px;height:33px;padding:2px}
+ .game-brand strong{font-size:clamp(15px,4vw,22px)}
+ .game-brand small{display:none}
+ body.game-shell:has(#river) .hud-account{gap:4px}
+ body.game-shell:has(#river) .hud-button,body.game-shell:has(#river) .hud-coins{min-height:38px;padding:5px;gap:4px;font-size:12px}
+ .hud-account .ui-icon{width:19px;height:19px}
+ .hud-account .hud-button span{display:none}
+ .hud-coins b{max-width:78px;overflow:hidden;text-overflow:ellipsis}
+ body.game-shell:has(#river) .game-nav{
+  top:calc(51px + env(safe-area-inset-top,0px));left:0;right:0;width:100%;
+  display:flex;justify-content:space-around;gap:3px;padding:4px;border-radius:9px;
+ }
+ body.game-shell:has(#river) .game-nav button{min-height:36px;padding:5px 7px;font-size:12px;gap:4px}
+ .game-nav .ui-icon{width:18px;height:18px}
+ body.game-shell:has(#river) .scene-title{top:calc(108px + env(safe-area-inset-top,0px));left:8px;gap:4px}
+ .location-label,.world-clock{padding:5px 7px;font-size:10px}
+ .world-clock .ui-icon{width:14px;height:14px}
+ body.game-shell:has(#river) .live-count{top:calc(144px + env(safe-area-inset-top,0px));left:8px;right:auto;font-size:10px;padding:4px 8px}
+ body.game-shell:has(#river) .dock{
+  bottom:calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 16px);max-width:none;
+  display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:7px;padding:7px;border-radius:11px;
+ }
+ .game-shell .dock-info{display:none}
+ body.game-shell:has(#river) #release{padding:7px;font-size:12px;gap:4px;justify-content:center}
+ #release .ui-icon{width:17px;height:17px}
+ body.game-shell:has(#river) .fish-select{width:100%;min-width:0;gap:4px}
+ .game-shell .fish-select .fish-preview{width:33px;height:24px}
+ body.game-shell #modal{padding:13px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ body.game-shell:has(#river) .game-hud{top:5px}
+ body.game-shell:has(#river) .game-nav{top:48px;display:flex;width:auto}
+ body.game-shell:has(#river) .scene-title,body.game-shell:has(#river) .live-count{display:none}
+}
+@media(max-width:380px){
+ .game-brand strong{font-size:14px}
+ .hud-coins b{max-width:50px}
+ body.game-shell:has(#river) .game-nav button{padding:5px 4px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .game-shell button,.game-shell dialog{transition-duration:.01ms}
+}
+.dashboard{
+ background:radial-gradient(ellipse at top right,#f6ebd3,#e6eee8 70%);color:#193b41;
+}
+.dashboard .dash-nav{
+ background:linear-gradient(155deg,#244d61,#102b3c);color:var(--game-light);
+ border-right:2px solid #b79158;box-shadow:3px 0 14px #17334424;
+}
+.dashboard .dash-nav .brand{color:var(--game-light);gap:8px;font-family:Georgia,serif}
+.dashboard .dash-nav .logo{background:#244a60;color:var(--game-gold);border:1px solid #b79158;border-radius:8px}
+.dash-caption{margin:28px 8px 0;color:#b6ced0;font-size:11px;letter-spacing:.08em}
+.dashboard .dash-nav nav{margin:10px 0 22px;gap:5px}
+.dashboard .dash-nav nav button{border:1px solid transparent;border-radius:9px;color:#d8e8e3}
+.dashboard .dash-nav nav button[aria-current=page],.dashboard .dash-nav nav button:hover{
+ background:#326578;border-color:#c49d60;color:var(--game-light)
+}
+.dashboard .back-link{color:var(--game-gold);padding:8px}
+.dashboard .dash-heading{border-bottom:1px solid #bc9d69;padding-bottom:18px}
+.dashboard .dash-heading .eyebrow{color:#785726}
+.dashboard .dash-heading h1{font-family:Georgia,"Tahoma",serif;color:#193b4b}
+.dashboard #status{padding:8px 11px;background:#d6e6df;border-left:3px solid #43816c;border-radius:5px;font-size:13px}
+.dashboard .stat-card,.dashboard .dash-card{
+ background:#fff8e9;border:1px solid #c4a779;border-radius:12px;box-shadow:0 3px 0 #c7b38d66;
+}
+.dashboard .stat-card{border-top:3px solid #388978}
+.dashboard .stat-card strong{color:#215d56;font-variant-numeric:tabular-nums}
+.dashboard .dash-search input,.dashboard .dash-form input,.dashboard .dash-form select{
+ background:#fffdf5;border:1px solid #b7a483;border-radius:7px;
+}
+.dashboard .species-grid .fish-card{background:#fff8e9;border-color:#c4a779;border-radius:11px}
+.dashboard .dash-table th{background:#e1eae0;color:#34574d}
+.dashboard .dash-table td{border-color:#ded7c7}
+.dashboard .primary{background:linear-gradient(#ffe09a,#e6aa55);color:#172d38;border-color:#b68a48;box-shadow:0 3px 0 #95602e}
+.dashboard .secondary,.dashboard .dash-table button{border-radius:7px;border-color:#b7a483;background:#f5ead5}
+@media(max-width:900px){
+ .dashboard .dash-nav{border-right:0;border-bottom:2px solid #b79158}
+ .dash-caption{margin-top:10px}
+ .dashboard .dash-nav nav{margin:6px 0}
+}

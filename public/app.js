@@ -1,5 +1,5 @@
-import {setRiver,setHeld,animateRelease,hitFish} from './scene.js?v=20261222';
-import {paintFishPreview} from './fish-art.js?v=20261222';
+import {setRiver,setHeld,animateRelease,hitFish} from './scene.js?v=20261223';
+import {paintFishPreview} from './fish-art.js?v=20261223';
 const $=s=>document.querySelector(s), modal=$('#modal'), content=$('#content');
 let state={species:[],inventory:[],river:[],user:null},panel='',cart={},timer,wishDraft=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12,7 +12,8 @@ function guard(fn){return async e=>{try{await fn(e)}catch(err){toast(err.message
 async function refresh(){state=await api('state');render();window.dispatchEvent(new CustomEvent('river:account',{detail:state.user}))}
 function render(){
  $('#coins b').textContent=state.user?money(state.user.coins):'—';
- $('#account').textContent=state.user?state.user.username:'เข้าสู่ระบบ';
+ $('#account span').textContent=state.user?state.user.username:'เข้าสู่ระบบ';
+ $('#account').setAttribute('aria-label',state.user?'บัญชี '+state.user.username:'เข้าสู่ระบบ');
  let old=$('#selected').value;
  $('#selected').innerHTML=state.inventory.length?state.inventory.map(i=>{let s=state.species.find(s=>s.id===i.species_id);return s?'<option value="'+s.id+'">'+esc(s.name)+' × '+i.qty+'</option>':''}).join(''):'<option value="">ยังไม่มีสัตว์น้ำ</option>';
  if([...$('#selected').options].some(o=>o.value===old))$('#selected').value=old;
@@ -34,7 +35,13 @@ function chooseFish(){
  if($('#goShop'))$('#goShop').onclick=shop;
 }
 function updateRiver(rows){state.river=rows;setRiver(rows,state.species);$('#liveCount').textContent='● แม่น้ำส่วนกลาง · '+money(rows.length)+' ตัว'}
-function open(title,html){$('#modalTitle').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal()}
+function open(title,html){
+ $('#modalTitle').textContent=title;content.innerHTML=html;modal.dataset.panel=panel;
+ const active=({checkout:'shop',choose:'bag',wish:'bag'})[panel]||panel;
+ document.querySelectorAll('[data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===active)));
+ if(!modal.open)modal.showModal();
+}
+modal.addEventListener('close',()=>document.querySelectorAll('[data-panel]').forEach(b=>b.setAttribute('aria-pressed','false')));
 function need(){if(state.user)return true;auth(false);toast('เข้าสู่ระบบเพื่อร่วมกิจกรรม');return false}
 function auth(register){panel='auth';open(register?'สร้างบัญชี':'เข้าสู่ระบบ','<form id="authForm"><label class="field">ชื่อผู้ใช้<input name="username" required minlength="3" maxlength="24" autocomplete="username"></label><label class="field">รหัสผ่าน<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label><button class="primary">'+(register?'สร้างบัญชี · รับ 200 เหรียญ':'เข้าสู่ระบบ')+'</button><button type="button" class="secondary" id="switch">'+(register?'มีบัญชีแล้ว':'สร้างบัญชีใหม่')+'</button></form>');
  $('#switch').onclick=()=>auth(!register);$('#authForm').onsubmit=guard(async e=>{e.preventDefault();await api(register?'register':'login',Object.fromEntries(new FormData(e.target)));await refresh();modal.close();toast('เข้าสู่ระบบแล้ว')});
@@ -100,7 +107,7 @@ $('#selected').onchange=e=>{setHeld(e.target.value);selectedPreview()};
 $('#chooseFish').onclick=chooseFish;
 $('#close').onclick=()=>modal.close();$('#account').onclick=profile;$('#release').onclick=wish;
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=guard(async()=>{if(b.dataset.panel==='shop')shop();if(b.dataset.panel==='bag')bag();if(b.dataset.panel==='history')await history()}));
-$('#river').onclick=e=>{let r=e.target.getBoundingClientRect(),fish=hitFish(e.clientX,e.clientY);if(fish)open(fish.name,'<p>ผู้ปล่อย · '+esc(fish.owner)+'</p><p>'+esc(fish.wish||'เจ้าของซ่อนคำอธิษฐาน')+'</p><small>อยู่ในแม่น้ำถึง '+date(fish.expires)+'</small>')};
+$('#river').onclick=e=>{let fish=hitFish(e.clientX,e.clientY);if(fish){panel='fish';open(fish.name,'<p>ผู้ปล่อย · '+esc(fish.owner)+'</p><p>'+esc(fish.wish||'เจ้าของซ่อนคำอธิษฐาน')+'</p><small>อยู่ในแม่น้ำถึง '+date(fish.expires)+'</small>')}};
 await refresh().catch(e=>toast(e.message));
 if(state.transport==='poll'){
  let polling=false,failures=0,pollTimer;
