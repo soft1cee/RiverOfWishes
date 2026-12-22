@@ -117,7 +117,7 @@ const server=createServer(async(req,res)=>{
  }
  const file=path==='/'?'index.html':path.slice(1);
  if(!/^(?:[a-zA-Z0-9_.-]+|river-time\/\d{2}\.webp)$/.test(file))return json({error:'Not found'},404);
- const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.gif':'image/gif','.png':'image/png'};
+ const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.gif':'image/gif','.mp4':'video/mp4','.png':'image/png'};
  let content;try{content=readFileSync(resolve(root,'public',file));}catch{return json({error:'Not found'},404);}
  res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','X-Content-Type-Options':'nosniff'});res.end(content);
  }catch(e){json({error:e.status?e.message:'เกิดข้อผิดพลาด'},e.status||500);if(!e.status)console.error(e);}
